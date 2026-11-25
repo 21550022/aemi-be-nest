@@ -11,15 +11,13 @@
 ## Commands
 
 - `pnpm run start:dev`: chạy dev server watch mode.
-- `pnpm run check:conventions`: kiểm tra toàn bộ cấu trúc thư mục, tên file, symbols và quy tắc NestJS.
 - `pnpm run format` / `pnpm run format:check`: format hoặc kiểm tra format.
-- `pnpm run lint`: kiểm tra Oxlint (`src/`, `test/`, `scripts/`).
+- `pnpm run lint`: kiểm tra Oxlint (`src/`, `test/`).
 - `pnpm run test` / `pnpm run test:e2e`: chạy unit tests / e2e tests qua Vitest.
 - `pnpm run build`: biên dịch TypeScript vào `dist/`.
-- `pnpm run verify`: chạy đầy đủ `check:conventions && format:check && lint && test && build` (bắt buộc pass trước khi kết thúc).
+- `pnpm run verify`: chạy đầy đủ `format:check && lint && test && build` (bắt buộc pass trước khi kết thúc).
 
-## Rules, Skills & Hooks
+## Rules & Skills
 
-- **Rules chi tiết:** Xem [.agents/rules/nestjs-conventions.md](file:///Volumes/data/workspaces/aemi/aemi-be-nest/.agents/rules/nestjs-conventions.md) để nắm toàn bộ quy ước thư mục `src/` & `test/`, đặt tên file/symbol, TypeORM, DTO, ESM `.js` imports và cổng kiểm tra Plan/Execute.
-- **Workspace Skill:** Kích hoạt skill `nestjs-conventions` ([.agents/skills/nestjs-conventions/SKILL.md](file:///Volumes/data/workspaces/aemi/aemi-be-nest/.agents/skills/nestjs-conventions/SKILL.md)) khi thiết kế hoặc triển khai module mới.
-- **Automated Gates:** [.agents/hooks.json](file:///Volumes/data/workspaces/aemi/aemi-be-nest/.agents/hooks.json) (`PreToolUse` + `Stop`) và [.githooks/pre-commit](file:///Volumes/data/workspaces/aemi/aemi-be-nest/.githooks/pre-commit) tự động chặn vi phạm trước khi ghi file, kết thúc lượt hoặc commit.
+- **Rules chi tiết:** [.agents/rules/nestjs-conventions.md](file:///Volumes/data/workspaces/aemi/aemi-be-nest/.agents/rules/nestjs-conventions.md) (`always_on`) — quy ước thư mục `src/` & `test/`, đặt tên file/symbol, TypeORM, DTO, ESM `.js` imports và kiểm tra Plan/Execute.
+- **Workspace Skill:** `nestjs-conventions` ([.agents/skills/nestjs-conventions/SKILL.md](file:///Volumes/data/workspaces/aemi/aemi-be-nest/.agents/skills/nestjs-conventions/SKILL.md)) — checklist và mẫu code chuẩn khi thiết kế hoặc triển khai module mới.

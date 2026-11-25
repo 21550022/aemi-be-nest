@@ -59,5 +59,5 @@ test/
 
 ## 4. Cổng Kiểm tra Bắt buộc (Plan & Execute)
 
-- **Giai đoạn Plan:** Trước khi ghi xong Plan artifact hoặc gọi `exit_plan_mode`, mọi đường dẫn `src/` & `test/`, hậu tố file, tên symbol, cặp `*.service.ts` + `*.service.spec.ts` và lệnh kiểm chứng (`pnpm run verify`) phải đúng chuẩn; kích hoạt skill `nestjs-conventions` khi thiết kế module mới.
-- **Giai đoạn Execute:** `.agents/hooks.json` (`PreToolUse` + `Stop`) sẽ tự động chặn file sai chuẩn và chặn kết thúc lượt nếu chưa pass `pnpm run verify` (`check:conventions`, `format:check`, `lint`, `test`, `build`).
+- **Giai đoạn Plan:** Trước khi ghi xong Plan artifact hoặc gọi `exit_plan_mode`, tự rà soát lại mọi đường dẫn `src/` & `test/`, hậu tố file, tên symbol, cặp `*.service.ts` + `*.service.spec.ts` và lệnh kiểm chứng (`pnpm run verify`); kích hoạt skill `nestjs-conventions` khi thiết kế module mới.
+- **Giai đoạn Execute:** Trước khi kết thúc lượt triển khai code, bắt buộc chạy pass `pnpm run verify` (`format:check`, `lint`, `test`, `build`).

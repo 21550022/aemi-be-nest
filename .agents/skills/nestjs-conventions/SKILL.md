@@ -18,5 +18,5 @@ Thực hiện checklist này ở **cả hai giai đoạn Plan và Execute** (k�
    - Đảm bảo các đoạn code mẫu trong kế hoạch không dùng interface có tiền tố `I`, enum có hậu tố `*Enum`, `forwardRef()`, hoặc thiếu đuôi `.js` ở relative imports.
    - Bắt buộc có bước kiểm chứng `pnpm run verify` trong phần Verification Plan.
 3. **Kiểm tra ở giai đoạn Execute**:
-   - Đảm bảo mọi thao tác `write_file` / `edit_file` đều vượt qua `scripts/check-conventions.py`.
-   - Chạy `pnpm run format` và `pnpm run verify` trước khi kết thúc lượt.
+   - Đảm bảo mọi file tạo/sửa trong `src/` và `test/` tuân thủ đúng quy tắc cấu trúc, tên file, symbol, ESM `.js` imports và `private readonly` DI.
+   - Chạy `pnpm run format` và `pnpm run verify` (`format:check`, `lint`, `test`, `build`) trước khi kết thúc lượt.
