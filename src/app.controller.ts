@@ -1,12 +1,30 @@
-import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service.js';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
+import { DatabaseHealthService } from './core/database/database-health.service.js';
 
-@Controller()
+@ApiExcludeController()
+@Controller('health')
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(private readonly databaseHealthService: DatabaseHealthService) {}
 
   @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  getLiveness(): { status: 'ok' } {
+    return { status: 'ok' };
+  }
+
+  @Get('ready')
+  async getReadiness(): Promise<{ status: 'ok'; database: 'up' }> {
+    const isDatabaseReady = await this.databaseHealthService.checkReadiness();
+    if (!isDatabaseReady) {
+      throw new ServiceUnavailableException({
+        status: 'error',
+        database: 'down',
+      });
+    }
+
+    return {
+      status: 'ok',
+      database: 'up',
+    };
   }
 }

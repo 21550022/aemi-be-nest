@@ -54,3 +54,4 @@ pnpm run test:e2e
 - [AGENTS.md](./AGENTS.md) — Hướng dẫn nhanh cho AI Agents & lập trình viên.
 - [.agents/rules/nestjs-conventions.md](./.agents/rules/nestjs-conventions.md) — Quy tắc bắt buộc về cấu trúc thư mục, chiều import và đặt tên NestJS Pattern.
 - [.agents/skills/nestjs-conventions/references/symbol-and-file-matrix.md](./.agents/skills/nestjs-conventions/references/symbol-and-file-matrix.md) — Bảng đối chiếu file/symbol và mẫu code chuẩn 4 tầng.
+- [.postman/resources.yaml](./.postman/resources.yaml) & `postman/` — Postman Workspace `aemi-be-nest` (`c3700567-e8d9-485d-938e-5c79a6b90587`), môi trường `Local` (`base_url = http://localhost:8000`) và collection API.
