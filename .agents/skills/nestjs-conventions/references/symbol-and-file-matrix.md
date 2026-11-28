@@ -1,71 +1,129 @@
-# Bảng Đối chiếu Thư mục, File & Symbol NestJS
+# Bảng Đối chiếu Thư mục, File & Symbol NestJS 4 Tầng Multi-Realm (`aemi-be-nest`)
 
 ## 1. Cấu trúc Thư mục & Vai trò
 
-| Phạm vi | Đường dẫn | Ghi chú |
+| Phạm vi | Đường dẫn chuẩn | Ghi chú bắt buộc |
 | :--- | :--- | :--- |
-| Khởi tạo app | `src/main.ts`, `src/app.module.ts` | Cấu hình `ValidationPipe` toàn cục, Swagger, kết nối root module |
-| Cấu hình (Config) | `src/config/configuration.ts`, `env.validation.ts` | Nơi duy nhất ngoài `src/main.ts` được phép đọc trực tiếp `process.env` |
-| Hạ tầng lõi (Core) | `src/core/{database,filters,guards,interceptors,adapters,logger,middleware,pipes}/` | Singleton cấp toàn app, chỉ import một lần trong `AppModule` |
-| Dùng chung (Common) | `src/common/{constants,decorators,dto,enums,exceptions,filters,guards,interceptors,interfaces,middleware,pipes,utils}/` | Tiện ích stateless; dùng `common/` (cấm `shared/`), `middleware/` số ít |
-| Cơ sở dữ liệu (TypeORM) | `src/database/{migrations,seeds,factories}/` | File migration đặt tên `kebab-case` (vd: `1730000000000-create-users.ts`) |
-| Feature Modules | `src/modules/<feature-plural>/` | `*.module.ts`, `*.controller.ts`, `*.service.ts`, `*.repository.ts`, `*.service.spec.ts` ở gốc feature; nhóm `dto/`, `entities/`, `interfaces/`, `enums/`, `strategies/`, `adapters/` |
-| E2E Tests | `test/<feature>.e2e-spec.ts` | Unit tests (`*.spec.ts`) đặt cạnh file nguồn trong `src/` |
+| Khởi tạo app | `src/main.ts`, `src/app.module.ts` | Global `ValidationPipe`, Multi-Realm Swagger (`/docs/{shopfront,ops,supplier}`), nạp theo `APP_REALM` |
+| Cấu hình (Config) | `src/config/configuration.ts`, `env.validation.ts`, `*.config.ts` | Nơi duy nhất ngoài `src/main.ts` được phép đọc trực tiếp `process.env` |
+| Hạ tầng lõi (Core) | `src/core/{database,redis,queue,filters,guards,interceptors,adapters,logger,middleware,pipes}/` | Singleton cấp toàn app, không chứa logic nghiệp vụ của riêng một domain |
+| Dùng chung (Common) | `src/common/{constants,decorators,dto,enums,exceptions,interfaces,pipes,utils}/` | Tiện ích stateless thuần; dùng `common/` (cấm `shared/`), `middleware/` số ít |
+| Cơ sở dữ liệu | `src/database/{migrations,seeds,factories}/` | Migration `synchronize: false`; Seed CLI idempotent cho dữ liệu ban đầu |
+| Presentation (Multi-Realm) | `src/modules/<module>/presentation/http/{shopfront,ops,supplier,webhooks}/` & `presentation/workers/` | Tách riêng controller và `dto/` theo từng cổng; không tạo thư mục cổng chưa dùng |
+| Application | `src/modules/<module>/application/{services,interfaces,exceptions}/` | Điều phối use case (`*.service.ts` + `*.service.spec.ts`), khai báo Ports & ReadModels (`*.interface.ts`) |
+| Domain *(Tier 1 bắt buộc)* | `src/modules/<module>/domain/{models,policies,events,enums,exceptions}/` | TypeScript thuần 100%, không import framework/ORM; dùng `*.model.ts` cho Aggregate/Entity/ValueObject |
+| Infrastructure | `src/modules/<module>/infrastructure/persistence/{entities,mappers,repositories}/` & `infrastructure/adapters/` | TypeORM dùng `*.entity.ts` (`*Entity`), Mapper `*.mapper.ts`, Repo `*.repository.ts`, Adapter `*.adapter.ts` |
+| E2E Tests | `test/<realm>-<feature>.e2e-spec.ts` | Unit tests (`*.spec.ts`) đặt ngay cạnh file nguồn trong `src/` |
 
-## 2. Quy ước Đặt tên Symbol
+## 2. Quy ước Đặt tên File & Symbol (Chuẩn hóa từ `web-architecture-huynt` sang Nest Pattern)
 
-| Loại Symbol | Quy ước | Ví dụ chuẩn | Cần tránh (Anti-patterns) |
+| Thành phần kiến trúc | File (`kebab-case`) | Quy ước Symbol (`PascalCase` / `UPPER_SNAKE_CASE`) | Cần tránh (Anti-patterns) |
 | :--- | :--- | :--- | :--- |
-| Abstract Base | Tiền tố `Abstract*` hoặc `Base*` | `AbstractHttpAdapter`, `BaseExceptionFilter` | `HttpAdapterAbstract` |
-| Design Pattern | `*Adapter`, `*Factory`, `*Builder`, `*Scanner`, `*Explorer`, `*Resolver`, `*Loader`, `*Handler`, `*Context`, `*Host`, `*Wrapper`, `*Registry`, `*Proxy`, `*Strategy` | `ExpressAdapter`, `ParamsTokenFactory`, `JwtStrategy` | `ExpressWrapperImpl` |
-| Enhancers | `*Guard`, `*Pipe`, `*Interceptor`, `*Filter`, `*Middleware` | `RolesGuard`, `ParseIntPipe`, `HttpExceptionFilter` | `RolesAuth` |
-| Exceptions | Hậu tố `*Exception` | `UserNotFoundException`, `BadRequestException` | `UserNotFoundError` |
-| Interfaces & Options | `PascalCase` (không tiền tố `I`), `*Options` | `User`, `ValidationPipeOptions` | `IUser`, `IUserOptions` |
-| Enums & Members | `PascalCase` (không hậu tố `Enum`), members `UPPER_SNAKE_CASE` | `enum UserRole { ADMIN = 'admin' }` | `enum UserRoleEnum { Admin = 'admin' }` |
-| Decorators | `PascalCase` | `Roles`, `CurrentUser`, `Public` | `rolesDecorator` |
-| Constants / Tokens | `UPPER_SNAKE_CASE` | `ROLES_KEY`, `APP_GUARD` | `rolesKey` |
+| Nest Module | `purchases.module.ts` | `PurchasesModule` | `PurchaseModule` (khi thư mục số nhiều) |
+| Controllers theo Realm | `purchases.controller.ts` *(shopfront)*, `ops-purchases.controller.ts` *(ops)*, `supplier-purchases.controller.ts` *(supplier)*, `ghtk-webhook.controller.ts` *(webhooks)* | `PurchasesController`, `OpsPurchasesController`, `SupplierPurchasesController`, `GhtkWebhookController` | Dùng trùng tên `PurchasesController` ở nhiều realm trong cùng module |
+| HTTP Request / Response DTO | `dto/create-purchase.dto.ts`, `dto/ops-cancel-order.dto.ts` | `CreatePurchaseDto`, `PurchaseResponseDto` *(sync 1-1 với FE)*; `OpsCancelOrderDto`, `SupplierOrderResponseDto` | `*.view-model.ts`, thư mục `dtos/`, trả trực tiếp `*Entity` |
+| Application Service (Use Case) | `services/checkout.service.ts` + `checkout.service.spec.ts` | `CheckoutService` | `*.use-case.ts`, God Service 3.000 dòng ôm mọi luồng |
+| Port / Input / ReadModel | `interfaces/purchase-repository.interface.ts` | `interface PurchaseRepository` + `const PURCHASE_REPOSITORY = Symbol('PURCHASE_REPOSITORY')` | Tiền tố `I` (`IPurchaseRepository`), đuôi `.port.ts`, `.command.ts`, `.read-model.ts` |
+| Domain Aggregate / VO | `models/purchase.model.ts`, `models/money.model.ts` | `Purchase`, `Money` | `*.vo.ts`, trùng `*.entity.ts` với TypeORM |
+| Domain Policy & Event | `policies/wholesale-pricing.policy.ts`, `events/purchase-created.event.ts` | `WholesalePricingPolicy`, `PurchaseCreatedEvent` | Nhúng `@Injectable()` hoặc TypeORM vào `domain/` |
+| TypeORM Entity | `entities/purchase.entity.ts` | `PurchaseEntity` | `purchase.orm-entity.ts`, trả `PurchaseEntity` ra ngoài `infrastructure/` |
+| Persistence Mapper | `mappers/purchase.mapper.ts` | `PurchaseMapper` | Map dữ liệu DB ngay trong Controller |
+| Repository & Adapter | `repositories/typeorm-purchases.repository.ts`, `adapters/ghtk-shipping.adapter.ts` | `TypeOrmPurchasesRepository`, `GhtkShippingAdapter` | `*Impl`, import trực tiếp Repository sang module khác |
+| Enums & Exceptions | `enums/purchase-status.enum.ts`, `exceptions/insufficient-stock.exception.ts` | `enum PurchaseStatus { PENDING = 'PENDING' }`, `InsufficientStockException` | `PurchaseStatusEnum`, `InsufficientStockError` |
 
-## 3. Mẫu Code Chuẩn (ESM NodeNext + TypeORM + class-validator)
+## 3. Mẫu Code Chuẩn (4 Tầng + Multi-Realm + ESM `.js`)
 
-### Thin Controller (chỉ routing, validate DTO và gọi Service)
+### 3.1. Port Interface & DI Token (`application/interfaces/purchase-repository.interface.ts`)
 ```ts
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CreateUserDto } from './dto/create-user.dto.js';
-import { UserResponseDto } from './dto/user-response.dto.js';
-import { UsersService } from './users.service.js';
+import type { Purchase } from '../../domain/models/purchase.model.js';
 
-@ApiTags('users')
-@Controller('users')
-export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+export const PURCHASE_REPOSITORY = Symbol('PURCHASE_REPOSITORY');
 
-  @Post()
-  @ApiOperation({ summary: 'Tạo người dùng mới' })
-  create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
-    return this.usersService.create(createUserDto);
-  }
+export interface PurchaseRepository {
+  save(purchase: Purchase): Promise<void>;
+  findBySerialNumber(serialNumber: string, userId: string): Promise<Purchase | null>;
+}
+```
 
-  @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<UserResponseDto> {
-    return this.usersService.findOne(id);
+### 3.2. Application Service (`application/services/checkout.service.ts`)
+```ts
+import { Inject, Injectable } from '@nestjs/common';
+import { Purchase } from '../../domain/models/purchase.model.js';
+import {
+  PURCHASE_REPOSITORY,
+  type PurchaseRepository,
+} from '../interfaces/purchase-repository.interface.js';
+import type { CheckoutInput, CheckoutResult } from '../interfaces/checkout.interface.js';
+
+@Injectable()
+export class CheckoutService {
+  constructor(
+    @Inject(PURCHASE_REPOSITORY)
+    private readonly purchaseRepository: PurchaseRepository,
+  ) {}
+
+  async execute(input: CheckoutInput): Promise<CheckoutResult> {
+    const purchase = Purchase.create(input);
+    await this.purchaseRepository.save(purchase);
+    return { serialNumber: purchase.serialNumber };
   }
 }
 ```
 
-### DTO (`class-validator` + `@ApiProperty`)
+### 3.3. Shopfront Controller & DTO Sync FE (`presentation/http/shopfront/purchases.controller.ts`)
 ```ts
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { Body, Controller, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../../../../../common/decorators/current-user.decorator.js';
+import { CheckoutService } from '../../../application/services/checkout.service.js';
+import { CreatePurchaseDto, CreatePurchaseResponseDto } from './dto/create-purchase.dto.js';
 
-export class CreateUserDto {
-  @ApiProperty({ example: 'user@example.com' })
-  @IsEmail()
-  email: string;
+@ApiTags('shopfront/purchases')
+@Controller('api/v1/shopfront/purchases')
+export class PurchasesController {
+  constructor(private readonly checkoutService: CheckoutService) {}
 
-  @ApiProperty({ minLength: 8 })
-  @IsString()
-  @MinLength(8)
-  password: string;
+  @Post()
+  @ApiOperation({ summary: 'Đặt đơn mua sỉ từ Checkout Session' })
+  @ApiCreatedResponse({ type: CreatePurchaseResponseDto })
+  async create(
+    @CurrentUser('userId') userId: string,
+    @Body() dto: CreatePurchaseDto,
+  ): Promise<CreatePurchaseResponseDto> {
+    const result = await this.checkoutService.execute({
+      userId,
+      checkoutSessionId: dto.checkoutSessionId,
+      shippingAddressId: dto.shippingAddressId,
+      paymentMethod: dto.paymentMethod,
+    });
+    return { serialNumber: result.serialNumber };
+  }
 }
+```
+
+### 3.4. Module Composition Root (`purchases.module.ts`)
+```ts
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { PURCHASE_REPOSITORY } from './application/interfaces/purchase-repository.interface.js';
+import { CheckoutService } from './application/services/checkout.service.js';
+import { PurchaseEntity } from './infrastructure/persistence/entities/purchase.entity.js';
+import { PurchaseMapper } from './infrastructure/persistence/mappers/purchase.mapper.js';
+import { TypeOrmPurchasesRepository } from './infrastructure/persistence/repositories/typeorm-purchases.repository.js';
+import { PurchasesController } from './presentation/http/shopfront/purchases.controller.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([PurchaseEntity])],
+  controllers: [PurchasesController],
+  providers: [
+    CheckoutService,
+    PurchaseMapper,
+    {
+      provide: PURCHASE_REPOSITORY,
+      useClass: TypeOrmPurchasesRepository,
+    },
+  ],
+  exports: [CheckoutService],
+})
+export class PurchasesModule {}
 ```

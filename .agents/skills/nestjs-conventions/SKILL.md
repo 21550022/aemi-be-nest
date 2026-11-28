@@ -2,21 +2,29 @@
 name: nestjs-conventions
 description: >-
   Sử dụng skill này bất cứ khi nào lập kế hoạch hoặc triển khai module,
-  controller, service, repository, DTO, TypeORM entity, adapter hoặc enhancer
-  trong aemi-be-nest để đảm bảo tuân thủ nghiêm ngặt quy ước thư mục, file và
-  symbol của dự án.
+  multi-realm controller (shopfront/ops/supplier/webhooks), application service,
+  domain model, mapper, repository, DTO, TypeORM entity, adapter hoặc enhancer
+  trong aemi-be-nest để đảm bảo tuân thủ nghiêm ngặt kiến trúc 4 tầng, phân loại
+  Tier 1/Tier 2, đồng bộ DTO FE-BE và chuẩn đặt tên NestJS Pattern.
 ---
 
-# Quy trình Tuân thủ NestJS Conventions (`aemi-be-nest`)
+# Quy trình Tuân thủ Kiến trúc & NestJS Conventions (`aemi-be-nest`)
 
 Thực hiện checklist này ở **cả hai giai đoạn Plan và Execute** (kết hợp với rule tại [.agents/rules/nestjs-conventions.md](../../rules/nestjs-conventions.md)):
 
-1. **Tra cứu bảng quy chuẩn**: Đọc [references/symbol-and-file-matrix.md](./references/symbol-and-file-matrix.md) khi tạo mới các thành phần kiến trúc (`*Adapter`, `*Factory`, `*Strategy`, `*Guard`, TypeORM `*Entity`, `*Repository`, `*Dto`).
-2. **Kiểm tra ở giai đoạn Plan**:
-   - Đặt toàn bộ code nghiệp vụ trong `src/modules/<feature-plural>/` (phẳng mặc định theo Nest CLI; chỉ tách `controllers/` hoặc `services/` khi có `>= 2` files cùng loại).
-   - Mỗi `*.service.ts` mới trong `src/modules/**` bắt buộc phải đi kèm `*.service.spec.ts`.
-   - Đảm bảo các đoạn code mẫu trong kế hoạch không dùng interface có tiền tố `I`, enum có hậu tố `*Enum`, `forwardRef()`, hoặc thiếu đuôi `.js` ở relative imports.
-   - Bắt buộc có bước kiểm chứng `pnpm run verify` trong phần Verification Plan.
-3. **Kiểm tra ở giai đoạn Execute**:
-   - Đảm bảo mọi file tạo/sửa trong `src/` và `test/` tuân thủ đúng quy tắc cấu trúc, tên file, symbol, ESM `.js` imports và `private readonly` DI.
-   - Chạy `pnpm run format` và `pnpm run verify` (`format:check`, `lint`, `test`, `build`) trước khi kết thúc lượt.
+1. **Tra cứu ma trận thư mục, symbol & mẫu code 4 tầng**:
+   - Đọc [references/symbol-and-file-matrix.md](./references/symbol-and-file-matrix.md) trước khi thiết kế hoặc tạo mới module, controller theo realm, port interface, domain model, mapper, TypeORM entity, repository hoặc DTO.
+2. **Xác định Module Tier & Cổng giao tiếp (Realm) ở giai đoạn Plan**:
+   - Xác định module thuộc **Tier 1 (Core Domain phức tạp:** `purchases`, `carts`, `stocking`, `catalog`, `vouchers`, `campaigns`, `parcels`, `auth`, `users`, `suppliers` — bắt buộc có `domain/models/*.model.ts` + `infrastructure/persistence/mappers/*.mapper.ts`) hay **Tier 2 (Supporting/CRUD nhẹ:** `banners`, `addresses`, `configs`, `portfolios`, `reporting` — giữ `presentation/`, `application/`, `infrastructure/`, chỉ tạo `domain/` khi có rule nghiệp vụ thực sự).
+   - Đặt HTTP controllers và DTO đúng cổng dưới `presentation/http/{shopfront,ops,supplier,webhooks}/`; dùng tên chuẩn cho `shopfront` (`CreateOrderDto`) để sync 1-1 với FE `external-frontend-next`, và dùng tiền tố `Ops*Dto` / `Supplier*Dto` cho các cổng nội bộ/nhà cung cấp.
+   - Không dùng các hậu tố phi chuẩn như `.vo.ts`, `.orm-entity.ts`, `.use-case.ts`, `.command.ts`, `.read-model.ts`, `.view-model.ts`, interface tiền tố `I`, enum hậu tố `*Enum`, hay `forwardRef()`.
+   - Mỗi `*.service.ts` trong `application/services/` phải đi kèm `*.service.spec.ts` chạy độc lập DB trong RAM.
+   - Luôn đưa `pnpm run verify` vào Verification Plan.
+3. **Checklist 7 Câu hỏi Vàng trước khi hoàn tất Execute**:
+   - [ ] **Domain trong sạch 100%?** (`domain/` không import `@nestjs/*`, `typeorm`, `class-validator`, `presentation/`, `infrastructure/`).
+   - [ ] **Domain Model (Tier 1) có bảo vệ Invariants & tiền tệ an toàn?** (Dùng factory/method kiểm tra bất biến, dùng `Money` hoặc số nguyên VND thay vì tính float thô).
+   - [ ] **Port Interfaces có rò rỉ chi tiết ORM/HTTP không?** (`application/interfaces/*.interface.ts` không chứa `FindOptionsWhere`, `EntityManager`, hay `*Dto` của HTTP).
+   - [ ] **Controller có mỏng và đúng Realm không?** (Chỉ nhận/trả `*Dto`, gắn `@ApiTags` thuộc đúng Swagger document của realm, ủy quyền hoàn toàn cho `application/services/`).
+   - [ ] **DTO Shopfront đã đồng bộ 1-1 với FE chưa?** (Khớp tên DTO, tên field `camelCase`, kiểu dữ liệu và `optional`/`nullability`).
+   - [ ] **Relative imports có đủ đuôi `.js` (ESM `nodenext`) không?**
+   - [ ] **Đã chạy pass `pnpm run format` và `pnpm run verify` (`format:check && lint && test && build`) chưa?**

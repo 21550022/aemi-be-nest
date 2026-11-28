@@ -2,62 +2,98 @@
 trigger: always_on
 ---
 
-# NestJS Conventions & Coding Standards (`aemi-be-nest`)
+# NestJS Conventions & Multi-Realm Architecture Standards (`aemi-be-nest`)
 
-Áp dụng bắt buộc cho cả giai đoạn **Plan** và **Execute**.
+Áp dụng bắt buộc cho cả giai đoạn **Plan** và **Execute**. Kiến trúc kết hợp **Modular Monolith 4 tầng (Layered + Ports & Adapters)** tham khảo từ `web-architecture-huynt` (Chương 05, 06, 14, 15), khả năng mở rộng **Đa Cổng (`shopfront`, `ops`, `supplier`, `webhooks`, `workers`)**, và chuẩn đặt tên chính thống của **NestJS Pattern**.
 
 ## 1. Cấu trúc Thư mục Chuẩn (`src/` & `test/`)
 
-Chỉ được phép dùng đúng các thành phần cấp cao sau:
+Chỉ được phép dùng đúng các thành phần cấp cao ở gốc `src/` sau (cấm `src/platform/`, `src/shared/`, hoặc gom theo tầng kỹ thuật ở gốc như `src/controllers/`, `src/entities/`):
 
 ```text
 src/
-├── main.ts                  # Entry point (bootstrap, global ValidationPipe, Swagger)
-├── app.module.ts            # Root module
+├── main.ts                  # Entry point: bootstrap, global ValidationPipe, Multi-Realm Swagger (/docs/shopfront, /docs/ops, /docs/supplier)
+├── app.module.ts            # Root module (điều phối nạp controllers/workers theo APP_REALM)
 ├── app.controller.ts / .spec.ts / app.service.ts
 ├── config/                  # @nestjs/config (configuration.ts, env.validation.ts, *.config.ts)
-├── core/                    # Singleton hạ tầng app-wide (database/, filters/, guards/, interceptors/, adapters/, logger/, middleware/, pipes/)
-├── common/                  # Tiện ích stateless dùng chung (constants/, decorators/, dto/, enums/, exceptions/, filters/, guards/, interceptors/, interfaces/, middleware/, pipes/, utils/)
+├── core/                    # Singleton hạ tầng toàn app (database/, redis/, queue/, filters/, guards/, interceptors/, adapters/, logger/, middleware/, pipes/)
+├── common/                  # Tiện ích stateless độc lập nghiệp vụ & hạ tầng (constants/, decorators/, dto/, enums/, exceptions/, interfaces/, pipes/, utils/)
 ├── database/                # TypeORM CLI migrations/, seeds/, factories/
 └── modules/
-    └── <feature-plural>/    # Phẳng mặc định theo Nest CLI; đặt *.module.ts, *.controller.ts, *.service.ts, *.repository.ts và *.spec.ts tại gốc feature
-        ├── dto/             # <action>-<entity>.dto.ts (dùng dto/, không dùng dtos/)
-        ├── entities/        # <singular>.entity.ts
-        ├── interfaces/      # <name>.interface.ts
-        ├── enums/           # <name>.enum.ts
-        ├── strategies/      # <name>.strategy.ts
-        ├── adapters/        # <name>.adapter.ts
-        └── controllers/     # Chỉ tách controllers/ hoặc services/ khi có >= 2 files cùng loại
+    └── <module-name>/       # kebab-case chuẩn Nest: danh từ đếm được số nhiều (users, suppliers, carts, purchases, vouchers, banners, parcels, addresses, campaigns, portfolios, notifications, configs); miền không đếm được giữ nguyên (auth, catalog, stocking, reporting)
+        ├── <module-name>.module.ts             # Composition root của module: nối DI tokens & controllers theo realm
+        ├── presentation/                       # Tầng giao tiếp (Transport / Entrypoints)
+        │   ├── http/
+        │   │   ├── shopfront/                  # Cổng khách mua sỉ (/api/v1/shopfront/...)
+        │   │   │   ├── <name>.controller.ts
+        │   │   │   └── dto/                    # <action>-<name>.dto.ts (dùng dto/, cấm dtos/ hoặc view-models/)
+        │   │   ├── ops/                        # Cổng vận hành nội bộ (/api/v1/ops/...)
+        │   │   │   ├── ops-<name>.controller.ts
+        │   │   │   └── dto/                    # ops-<action>-<name>.dto.ts (class tiền tố Ops*Dto)
+        │   │   ├── supplier/                   # Cổng nhà cung cấp (/api/v1/supplier/...)
+        │   │   │   ├── supplier-<name>.controller.ts
+        │   │   │   └── dto/                    # supplier-<action>-<name>.dto.ts (class tiền tố Supplier*Dto)
+        │   │   └── webhooks/                   # Cổng nhận callback đối tác/3PL (/api/v1/webhooks/...)
+        │   │       ├── <provider>-webhook.controller.ts
+        │   │       └── dto/
+        │   └── workers/                        # Queue consumers, cron schedulers, CLI handlers (*.handler.ts)
+        ├── application/                        # Tầng điều phối Use Case (được dùng Nest DI decorators)
+        │   ├── services/                       # <flow>.service.ts + <flow>.service.spec.ts (tách theo luồng, tránh God Service)
+        │   ├── interfaces/                     # Inbound/Outbound Ports & Input/Output/ReadModel types (<name>.interface.ts + DI Token)
+        │   └── exceptions/                     # <name>.exception.ts
+        ├── domain/                             # Tầng nghiệp vụ lõi — TypeScript thuần 100% (Bắt buộc ở Tier 1; tùy chọn ở Tier 2)
+        │   ├── models/                         # Aggregate Root, Entity, Value Object (<name>.model.ts; cấm *.vo.ts)
+        │   ├── policies/                       # <name>.policy.ts
+        │   ├── events/                         # <name>.event.ts
+        │   ├── enums/                          # <name>.enum.ts
+        │   └── exceptions/                     # <name>.exception.ts
+        └── infrastructure/                     # Tầng thực thi hạ tầng & Persistence
+            ├── persistence/
+            │   ├── entities/                   # TypeORM entity (<singular>.entity.ts -> <Singular>Entity; cấm *.orm-entity.ts)
+            │   ├── mappers/                    # [Tier 1] Chuyển đổi Domain Model <-> TypeORM Entity (<singular>.mapper.ts)
+            │   └── repositories/               # Thực thi Repository Port (<name>.repository.ts)
+            └── adapters/                       # External/cross-module adapters (<name>.adapter.ts)
 test/
-└── <feature>.e2e-spec.ts    # Toàn bộ e2e tests nằm trong test/, unit tests (*.spec.ts) đặt cạnh file nguồn trong src/
+└── <realm>-<feature>.e2e-spec.ts               # E2E tests đặt tại test/; unit tests (*.spec.ts) đặt cạnh file nguồn trong src/
 ```
 
-- Thống nhất dùng `src/common/` (cấm `src/shared/`) và `middleware/` số ít (cấm `middlewares/`).
-- Cấm gom theo tầng kỹ thuật ở gốc `src/` (`src/controllers/`, `src/services/`, `src/dto/`, `src/entities/`...).
+- Chỉ tạo các thư mục con (`ops/`, `supplier/`, `webhooks/`, `workers/`, `policies/`, `events/`...) khi thực sự có code triển khai (YAGNI — không tạo sẵn thư mục rỗng).
+- **Phân tầng độ sâu theo Module Tiers:**
+  - **Tier 1 (Core Domains phức tạp:** `purchases`, `carts`, `stocking`, `catalog`, `vouchers`, `campaigns`, `parcels`, `auth`, `users`, `suppliers`**):** Bắt buộc có đầy đủ `domain/models/` (bảo vệ invariants, Value Object `Money` cho tiền tệ), `application/interfaces/` (Ports), và `infrastructure/persistence/mappers/`.
+  - **Tier 2 (Supporting / CRUD nhẹ:** `banners`, `addresses`, `configs`, `portfolios`, `reporting`**):** Giữ đúng khung `presentation/`, `application/`, `infrastructure/` để đồng bộ Multi-Realm và rule chiều import, nhưng được phép lược bỏ `domain/` và `mappers/` khi chưa có quy tắc nghiệp vụ phức tạp.
 
-## 2. Quy ước Đặt tên File & Symbol
+## 2. Chiều Phụ thuộc Một chiều & Ranh giới Liên Module
 
-- **Thư mục & File:** 100% `kebab-case`. File theo mẫu `<kebab-name>.<role>.ts`:
-  - `.module.ts`, `.controller.ts`, `.service.ts`, `.repository.ts`, `.dto.ts`, `.entity.ts`, `.interface.ts`, `.enum.ts`, `.guard.ts`, `.pipe.ts`, `.filter.ts`, `.interceptor.ts`, `.middleware.ts`, `.decorator.ts`, `.strategy.ts`, `.adapter.ts`, `.factory.ts`, `.builder.ts`, `.scanner.ts`, `.explorer.ts`, `.resolver.ts`, `.loader.ts`, `.handler.ts`, `.context.ts`, `.host.ts`, `.wrapper.ts`, `.registry.ts`, `.proxy.ts`, `.gateway.ts`, `.exception.ts`, `.constant.ts`.
-- **Classes (`PascalCase` + hậu tố khớp file):** `UsersModule`, `UsersController`, `UsersService`, `CreateUserDto`, `RolesGuard`, `ParseIntPipe`, `ExpressAdapter`.
-- **Abstract Classes:** Tiền tố `Abstract*` hoặc `Base*` (ví dụ `AbstractHttpAdapter`).
-- **Exceptions:** Hậu tố `*Exception` (cấm `*Error` cho HTTP/domain/runtime exception).
-- **Interfaces:** `PascalCase`, **cấm tiền tố `I`** (`User`, không dùng `IUser`); interface cấu hình dùng hậu tố `*Options`.
-- **Enums:** `PascalCase`, **cấm hậu tố `Enum`** (`UserRole`, không dùng `UserRoleEnum`); members viết `UPPER_SNAKE_CASE`.
-- **Decorators:** `PascalCase` (`Roles`, `Public`, `CurrentUser`).
-- **Constants / Metadata Keys / DI Tokens:** `UPPER_SNAKE_CASE` (`ROLES_KEY`, `*_METADATA`, `APP_*`).
-- **Methods, Functions, Variables, Properties:** `camelCase`.
+- **Chiều import hợp lệ bên trong module:**
+  - `presentation` → `application` (và `domain` enums/exceptions nếu cần map lỗi). Cấm `presentation` import `infrastructure` (`*.entity.js`, `*.repository.js`, TypeORM `DataSource`/`EntityManager`).
+  - `application` → `domain`. Cấm `application` import `presentation` (`*.dto.js`, HTTP controllers) hoặc `infrastructure` implementations/entities.
+  - `domain` → **Độc lập hoàn toàn** (TypeScript thuần; cấm import `@nestjs/*`, `typeorm`, `class-validator`, `presentation`, `application`, `infrastructure`, `core`).
+  - `infrastructure` → `application` & `domain` (để thực thi Port interfaces và map Domain Models) + `core` (database/redis/logger clients).
+  - `<module-name>.module.ts` là nơi duy nhất kết nối các tầng qua Nest DI.
+- **Giao tiếp liên module:** Module tiêu thụ chỉ được dùng các service/interface/token được module cung cấp công bố trong `exports` của `<provider>.module.ts` (hoặc giao tiếp bất đồng bộ qua Domain Events). Cấm import trực tiếp `infrastructure/` hay `entities/` của module khác. Cấm dùng `forwardRef()`.
 
-## 3. Quy tắc Kiến trúc, ESM & Testing
+## 3. Quy ước Đặt tên File, Symbol & Đồng bộ DTO FE ↔ BE
+
+- **Thư mục & File:** 100% `kebab-case` theo mẫu `<kebab-name>.<role>.ts`:
+  - Hậu tố hợp lệ: `.module.ts`, `.controller.ts`, `.service.ts`, `.repository.ts`, `.dto.ts`, `.entity.ts`, `.model.ts`, `.mapper.ts`, `.policy.ts`, `.event.ts`, `.interface.ts`, `.enum.ts`, `.guard.ts`, `.pipe.ts`, `.filter.ts`, `.interceptor.ts`, `.middleware.ts`, `.decorator.ts`, `.strategy.ts`, `.adapter.ts`, `.factory.ts`, `.builder.ts`, `.handler.ts`, `.exception.ts`, `.constant.ts`.
+  - Cấm dùng hậu tố phi chuẩn Nest như `.vo.ts`, `.orm-entity.ts`, `.use-case.ts`, `.command.ts`, `.read-model.ts`, `.view-model.ts`.
+- **Classes (`PascalCase` + hậu tố khớp vai trò):**
+  - TypeORM Entity: `<Singular>Entity` (`OrderEntity` trong `order.entity.ts`).
+  - Domain Model / Value Object: `<Name>` (`Order` trong `order.model.ts`, `Money` trong `money.model.ts`).
+  - Controllers theo Realm: Shopfront giữ tên gọn (`OrdersController`), Ops dùng tiền tố `Ops*` (`OpsOrdersController`), Supplier dùng tiền tố `Supplier*` (`SupplierOrdersController`), Webhook dùng `<Provider>WebhookController` (`GhtkWebhookController`).
+  - Abstract Classes: tiền tố `Abstract*` hoặc `Base*`. Exceptions: hậu tố `*Exception` (cấm `*Error`).
+- **Interfaces & DI Tokens:** Interfaces `PascalCase`, **cấm tiền tố `I`** (`OrderRepository`, `CheckoutInput`); interface cấu hình dùng hậu tố `*Options`. DI Tokens viết `UPPER_SNAKE_CASE` (`ORDER_REPOSITORY`, `CAMPAIGN_PRICING_PORT`).
+- **Enums:** `PascalCase`, **cấm hậu tố `Enum`** (`OrderStatus`), members `UPPER_SNAKE_CASE`.
+- **Decorators:** `PascalCase` (`Public`, `OptionalAuth`, `CurrentUser`). Methods/Variables/Properties: `camelCase`.
+- **Đồng bộ DTO FE ↔ BE theo Realm:**
+  - Mọi endpoint nhận `@Body`, `@Query`, `@Param` hoặc trả dữ liệu phải dùng class `*Dto` có `class-validator` + `class-transformer` + `@ApiProperty()` / `@ApiPropertyOptional()`. Không bao giờ trả trực tiếp `OrderEntity` hay Domain `Order` ra HTTP response.
+  - Swagger tách riêng theo cổng (`/docs-json/shopfront`, `/docs-json/ops`, `/docs-json/supplier`). DTO trong `presentation/http/shopfront/dto/*.dto.ts` giữ tên chuẩn (`CreateOrderDto`, `OrderResponseDto`) và **đồng bộ khớp 1-1 tên DTO, tên field `camelCase`, kiểu dữ liệu và `optional`/`nullability`** với `src/modules/<feature>/api/*.dto.ts` bên `external-frontend-next`. DTO cổng `ops` và `supplier` bắt buộc có tiền tố `Ops*Dto` / `Supplier*Dto`.
+
+## 4. ESM, Config, Error Handling & Cổng Kiểm tra Bắt buộc
 
 - **ESM `nodenext`:** Mọi relative import (`./`, `../`) trong `.ts` bắt buộc có đuôi `.js`.
-- **Thin Controllers:** Controller chỉ routing, validate DTO và gọi Service; cấm import `*.repository.js` hay TypeORM `DataSource`/`EntityManager`/`InjectRepository` trong Controller. Không trả Entity trực tiếp ra response; map qua Response `*Dto`.
-- **DTOs:** Mọi endpoint nhận `@Body`, `@Query`, `@Param` phải có class `*Dto` dùng `class-validator` + `class-transformer` + `@ApiProperty()`. Bật `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`.
-- **Dependency Injection:** Inject qua constructor với `private readonly` (hoặc `protected readonly`). Dùng `@Inject(TOKEN)` cho non-class tokens. Cấm `forwardRef()`.
-- **Config & Errors:** Cấm truy cập `process.env` trực tiếp ngoài `src/main.ts` và `src/config/`. Cấm `throw new Error(...)` thô trong controller/service; dùng NestJS `HttpException` hoặc custom `*Exception`.
-- **Unit Test bắt buộc:** Mọi `*.service.ts` trong `src/modules/**` bắt buộc có `*.service.spec.ts` nằm cạnh file nguồn.
-
-## 4. Cổng Kiểm tra Bắt buộc (Plan & Execute)
-
-- **Giai đoạn Plan:** Trước khi ghi xong Plan artifact hoặc gọi `exit_plan_mode`, tự rà soát lại mọi đường dẫn `src/` & `test/`, hậu tố file, tên symbol, cặp `*.service.ts` + `*.service.spec.ts` và lệnh kiểm chứng (`pnpm run verify`); kích hoạt skill `nestjs-conventions` khi thiết kế module mới.
-- **Giai đoạn Execute:** Trước khi kết thúc lượt triển khai code, bắt buộc chạy pass `pnpm run verify` (`format:check`, `lint`, `test`, `build`).
+- **Config & Errors:** Cấm đọc `process.env` trực tiếp ngoài `src/main.ts` và `src/config/`. Cấm `throw new Error(...)` thô; dùng `*Exception` của Domain/Application và map sang HTTP tại Presentation/Filter.
+- **Unit Test trong RAM bắt buộc:** Mọi `*.service.ts` trong `src/modules/**/application/services/` bắt buộc đi kèm `*.service.spec.ts` đặt cạnh file nguồn, kiểm thử bằng Fake/In-Memory Ports không phụ thuộc PostgreSQL thật.
+- **Cổng Kiểm tra Plan & Execute:**
+  - *Plan:* Kích hoạt skill `nestjs-conventions`, kiểm tra phân loại Tier 1/Tier 2, đường dẫn 4 tầng + realm, quy ước tên symbol/file, đồng bộ DTO với FE và bước kiểm chứng `pnpm run verify`.
+  - *Execute:* Chạy pass `pnpm run verify` (`format:check && lint && test && build`) trước khi kết thúc lượt.
