@@ -1,8 +1,10 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { Public } from './common/decorators/public.decorator.js';
 import { DatabaseHealthService } from './core/database/database-health.service.js';
 
 @ApiExcludeController()
+@Public()
 @Controller('health')
 export class AppController {
   constructor(private readonly databaseHealthService: DatabaseHealthService) {}
