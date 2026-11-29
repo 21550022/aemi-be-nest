@@ -1,0 +1,3 @@
+$kind: collection
+description: Luồng xác thực cổng Shopfront (Login, Google OAuth, Me, Password, Refresh, Logout).
+order: 2000
