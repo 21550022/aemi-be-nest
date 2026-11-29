@@ -1,0 +1,11 @@
+workspace:
+  id: c3700567-e8d9-485d-938e-5c79a6b90587
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/aemi-be-nest: 60452799-6aa3a069-48d0-4ada-ac4b-82abaca0d19a
+  environments:
+    ../postman/environments/Local.environment.yaml: 60452799-4359e07f-0a5f-4434-83eb-c80f0c7a6b5d
+  globals:
+    ../postman/globals/workspace.globals.yaml: a1ad2c63-1c1b-4393-8f98-a6cdbf42ccee

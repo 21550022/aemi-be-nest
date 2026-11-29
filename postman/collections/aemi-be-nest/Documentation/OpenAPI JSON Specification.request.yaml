@@ -1,0 +1,17 @@
+$kind: http-request
+description: Tài liệu OpenAPI 3.0.0 JSON của aemi-be-nest (Swagger UI tại {{base_url}}/docs).
+url: "{{base_url}}/docs-json"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Valid OpenAPI 3.x document", function () {
+        const json = pm.response.json();
+        pm.expect(json.openapi).to.match(/^3\./);
+        pm.expect(json.info.title).to.eql("Aemi API");
+      });
+    language: text/javascript
+order: 1000

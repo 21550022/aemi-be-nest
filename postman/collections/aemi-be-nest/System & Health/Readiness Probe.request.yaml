@@ -1,0 +1,17 @@
+$kind: http-request
+description: Kiểm tra kết nối PostgreSQL qua SELECT 1. Trả 200 khi DB up, 503 khi DB down.
+url: "{{base_url}}/health/ready"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200 or 503", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 503]);
+      });
+      pm.test("Readiness payload has status and database", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("status");
+        pm.expect(json).to.have.property("database");
+      });
+    language: text/javascript
+order: 2000
