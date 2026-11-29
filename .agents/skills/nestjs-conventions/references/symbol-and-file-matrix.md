@@ -127,3 +127,21 @@ import { PurchasesController } from './presentation/http/shopfront/purchases.con
 })
 export class PurchasesModule {}
 ```
+
+## 4. Quy tắc Tiến hóa Convention khi Pattern Lặp lại (Ngưỡng 2–3 lần)
+
+Áp dụng để giữ Rule `always_on` luôn gọn nhẹ mà vẫn chặn tình trạng lệch chuẩn song song khi số lượng module tăng:
+
+| Loại lặp lại (`>= 2` lần) | Đích cập nhật | Cách thực hiện |
+| :--- | :--- | :--- |
+| **1. Hậu tố file, tên thư mục, quy ước symbol mới** *(vd: `*.validator.ts`, `*.transformer.ts`, kiểu đặt tên `*-response.dto.ts` thay vì lẫn `.response.dto.ts`)* | **Rule** ([nestjs-conventions.md](../../../rules/nestjs-conventions.md)) | Thêm **1 dòng ngắn** vào danh sách hậu tố/thư mục hợp lệ để khóa duy nhất 1 kiểu đặt tên. |
+| **2. Công thức / Mẫu code lặp lại** *(vd: phân trang, lọc query, custom `class-validator`, webhook idempotency, worker handler, fake repository test)* | **Skill** (`references/` trong `nestjs-conventions`) | Lưu code mẫu ở `references/` (nạp theo nhu cầu), không nhồi vào Rule `always_on`. |
+| **3. Logic / Base class / Utility dùng chung thực sự** *(vd: `PaginationQueryDto`, `BaseEntity`, `Money`, `TrimTransformer`)* | **Code trong `src/common/` hoặc `src/core/`** + **1 dòng con trỏ** bên dưới | Rút thành code dùng chung (stateless vào `src/common/`, hạ tầng vào `src/core/`) và ghi vào danh mục bên dưới để agent tái sử dụng. |
+
+### Danh mục Shared Reusable (`src/common/` & `src/core/`)
+
+*(Cập nhật mỗi khi rút một thành phần dùng chung ra `src/common/` hoặc `src/core/` đạt ngưỡng 2–3 lần; không tạo sẵn khi chưa có module tiêu thụ.)*
+
+| Thành phần / Symbol | Đường dẫn | Vai trò |
+| :--- | :--- | :--- |
+| *(Chưa có — bổ sung khi module đầu tiên đạt ngưỡng tái sử dụng)* | `src/common/...` hoặc `src/core/...` | — |

@@ -2,10 +2,13 @@
 
 - lab/dev/local project ưu tiên happy/best cases|MVP. vài cases còn lại cho vai trò TDD,SDD
 - có thể sử dụng [aemi](/Volumes/data/workspaces/aemi), [database-aemi](postgresql://postgres:postgres@pg18.orb.local:5432/aemi) làm nguồn tham khảo, nhưng không copy nguyên codebase/database aemi(cũ), chỉ tham khảo ý tưởng/thiết kế.
+- **Ưu tiên hệ sinh thái NestJS khi lên Plan:** Trước khi tự viết lại hoặc chọn thư viện ngoài, luôn ưu tiên các gói chính chủ `@nestjs/*` (`@nestjs/config`, `@nestjs/typeorm`, `@nestjs/swagger`, `@nestjs/event-emitter`, `@nestjs/schedule`, `@nestjs/throttler`, `@nestjs/cache-manager`, `@nestjs/bullmq`, `@nestjs/passport`, `@nestjs/terminus`...) cho các tầng `presentation/`, `application/`, `infrastructure/`, `core/` (giữ `domain/` thuần TS).
+- **Tra cứu tài liệu chính thức:** Khi lên Plan có dùng tính năng/thư viện NestJS mới, ưu tiên dùng MCP `context7` (hoặc `docs.nestjs.com`) để kiểm chứng API tương thích NestJS 12 trước khi chốt thiết kế.
 
 ## Project Overview
 
 - **Framework:** NestJS 12 (TypeScript strict mode, ESM `nodenext`).
+- **Extensibility & Design Patterns:** Thiết kế các điểm mở rộng (đa phương thức, đa nhà cung cấp, đa kênh) theo **Design Patterns chuẩn** (**Strategy**, **Factory**, **Ports & Adapters**, **Registry/Map dispatch**) và nguyên lý **Open/Closed**, tuyệt đối tránh rẽ nhánh `if/else` hoặc `switch` cứng trong `application/services/`.
 - **Architecture:** **Multi-Realm Modular Monolith 4 Tầng** (`presentation/`, `application/`, `domain/`, `infrastructure/`) bên trong mỗi `src/modules/<module-name>/`, áp dụng **Ports & Adapters** và phân loại độ sâu **Tier 1 (Core Domain)** / **Tier 2 (Supporting CRUD)** tham khảo từ `web-architecture-huynt` (chuẩn hóa đặt tên theo NestJS Pattern).
 - **Multi-Realm Expansion:** Tầng `presentation/http/` tách theo cổng `shopfront/`, `ops/`, `supplier/`, `webhooks/` cùng `presentation/workers/`, hỗ trợ chạy chung hoặc tách theo `APP_REALM` và xuất OpenAPI JSON riêng từng cổng (`/docs-json/shopfront`, `/docs-json/ops`, `/docs-json/supplier`).
 - **FE ↔ BE DTO Sync:** DTO tại `presentation/http/shopfront/dto/*.dto.ts` giữ tên chuẩn (`CreatePurchaseDto`, `PurchaseResponseDto`) và đồng bộ khớp 1-1 (tên DTO, tên field `camelCase`, kiểu và `optional`/`nullability`) với `external-frontend-next`; DTO của `ops`/`supplier` dùng tiền tố `Ops*Dto` / `Supplier*Dto`.

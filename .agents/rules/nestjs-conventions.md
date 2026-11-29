@@ -97,3 +97,7 @@ test/
 - **Cổng Kiểm tra Plan & Execute:**
   - *Plan:* Kích hoạt skill `nestjs-conventions`, kiểm tra phân loại Tier 1/Tier 2, đường dẫn 4 tầng + realm, quy ước tên symbol/file, đồng bộ DTO với FE và bước kiểm chứng `pnpm run verify`.
   - *Execute:* Chạy pass `pnpm run verify` (`format:check && lint && test && build`) trước khi kết thúc lượt.
+- **Tiến hóa Convention (Ngưỡng lặp 2–3 lần, tránh phình Rule):**
+  - *Lần 1:* Giữ cục bộ trong module (YAGNI).
+  - *Lần 2:* Nếu phát sinh hậu tố/thư mục/symbol mới có nguy cơ lệch kiểu → thêm 1 dòng vào Rule; nếu là mẫu triển khai lặp lại → ghi vào `references/` của skill `nestjs-conventions`.
+  - *Lần 3:* Bắt buộc chuẩn hóa — rút logic/base class dùng chung ra `src/common/` (stateless) hoặc `src/core/` (hạ tầng) và chỉ ghi 1 dòng con trỏ vào Skill để tái sử dụng (không nhồi boilerplate vào Rule `always_on`).

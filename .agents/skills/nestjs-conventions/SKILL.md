@@ -28,3 +28,9 @@ Thực hiện checklist này ở **cả hai giai đoạn Plan và Execute** (k�
    - [ ] **DTO Shopfront đã đồng bộ 1-1 với FE chưa?** (Khớp tên DTO, tên field `camelCase`, kiểu dữ liệu và `optional`/`nullability`).
    - [ ] **Relative imports có đủ đuôi `.js` (ESM `nodenext`) không?**
    - [ ] **Đã chạy pass `pnpm run format` và `pnpm run verify` (`format:check && lint && test && build`) chưa?**
+4. **Quy tắc Tiến hóa Convention khi Symbol / Logic / Pattern lặp `>= 2` lần**:
+   - Trước khi viết mới helper/DTO/validator/base class, rà soát `src/common/` và `src/core/` để tái sử dụng.
+   - Áp dụng ma trận phân đích tại Mục 4 của [references/symbol-and-file-matrix.md](./references/symbol-and-file-matrix.md):
+     - **Lần 1**: Giữ cục bộ trong module (YAGNI).
+     - **Lần 2**: Chốt chuẩn tên/hậu tố mới vào Rule (1 dòng ngắn) nếu có nguy cơ sinh 2 kiểu đặt tên song song; ghi mẫu code lặp lại vào `references/` của Skill.
+     - **Lần 3**: Bắt buộc rút logic/base dùng chung ra `src/common/` hoặc `src/core/` và thêm 1 dòng con trỏ vào bảng Shared Catalog trong `references/symbol-and-file-matrix.md`.
