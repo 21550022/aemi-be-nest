@@ -81,6 +81,11 @@ Thực hiện từng sub-issue theo đúng thứ tự phụ thuộc:
      postman collection run postman/collections/aemi-be-nest -e postman/environments/Local.environment.yaml
      ```
      Nếu môi trường không chạy được server/DB local, báo cáo rõ là **structural-verified** (chưa **runtime-verified**) thay vì khẳng định pass.
+  4. Đồng bộ thay đổi từ local lên Postman Cloud Workspace (`aemi-be-nest`):
+     ```bash
+     postman workspace push
+     ```
+     *(Xác nhận push để Collection, Environment và Globals mới nhất hiển thị trên Postman Cloud cho cả nhóm.)*
 
 ---
 
