@@ -58,7 +58,7 @@ Thực hiện từng sub-issue theo đúng thứ tự phụ thuộc:
 1. **RED:** Viết unit/integration test (`*.spec.ts` đặt cạnh file nguồn) mô tả hành vi từ `AC-*`. Chạy `pnpm run test <path>` xác nhận fail đúng lý do.
 2. **GREEN:** Viết mã nguồn tối giản để test pass (tuân thủ ESM `.js`, không over-engineer).
 3. **REFACTOR:** Dọn sạch code, giữ nguyên hành vi.
-4. **Verify bắt buộc:** Chạy `pnpm run format && pnpm run verify` (`format:check && lint && test && build`) và `pnpm run test:e2e` (khi có DB/runtime sẵn sàng).
+4. **Verify bắt buộc:** Chạy `pnpm run format && pnpm run verify` (`format:check && lint && test && build`) và `pnpm run test:e2e` (khi có DB/runtime sẵn sàng). Nếu task có thêm/đổi biến môi trường trong `src/config/*.config.ts`, cập nhật đồng bộ cả `.env.example` và `.env` (trong môi trường lab/local).
 5. Cập nhật trạng thái Linear trung thực:
    - Pass unit test + `verify` nhưng chưa chạy được runtime/E2E/Postman → `In Progress` hoặc `In Review` (ghi rõ điểm chặn).
    - Đủ bằng chứng kiểm chứng thực tế → mới đánh dấu `Done`.
