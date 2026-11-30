@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Not, type Repository } from 'typeorm';
-import type { AuthSessionRepository } from '../../../application/interfaces/auth-session-repository.interface.js';
+import type { AuthSessionRepository } from '../../../application/interfaces/outbound/auth-session-repository.interface.js';
 import type { AuthSession } from '../../../domain/models/auth-session.model.js';
 import { AuthSessionEntity } from '../entities/auth-session.entity.js';
 import { AuthSessionMapper } from '../mappers/auth-session.mapper.js';

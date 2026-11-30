@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import type { UserRepository } from '../../../application/interfaces/user-repository.interface.js';
+import type { UserRepository } from '../../../application/interfaces/outbound/user-repository.interface.js';
 import { User } from '../../../domain/models/user.model.js';
 import { UserEntity } from '../entities/user.entity.js';
 import { UserMapper } from '../mappers/user.mapper.js';

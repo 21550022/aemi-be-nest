@@ -4,7 +4,7 @@ import type {
   AuthCredentials,
   AuthStrategy,
   VerifiedIdentity,
-} from '../interfaces/auth-strategy.interface.js';
+} from '../interfaces/outbound/auth-strategy.interface.js';
 import { AuthStrategyRegistry } from './auth-strategy.registry.js';
 
 function createStubStrategy(provider: AuthProvider): AuthStrategy {

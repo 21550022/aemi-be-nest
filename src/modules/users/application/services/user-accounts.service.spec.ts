@@ -1,7 +1,7 @@
 import { UserStatus } from '../../domain/enums/user-status.enum.js';
 import { UserSuspendedException } from '../../domain/exceptions/user-suspended.exception.js';
 import { User } from '../../domain/models/user.model.js';
-import type { UserRepository } from '../interfaces/user-repository.interface.js';
+import type { UserRepository } from '../interfaces/outbound/user-repository.interface.js';
 import { UserAccountsService } from './user-accounts.service.js';
 
 class InMemoryUserRepository implements UserRepository {

@@ -1,32 +1,33 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { UserAccountsService } from '../../../users/application/services/user-accounts.service.js';
+import {
+  USER_ACCOUNTS_USE_CASE,
+  type UserAccountsUseCase,
+} from '../../../users/application/interfaces/inbound/user-accounts.interface.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
   CurrentPasswordRequiredException,
   InvalidCredentialsException,
 } from '../../domain/exceptions/auth.exception.js';
 import { AuthIdentity } from '../../domain/models/auth-identity.model.js';
+import type {
+  PasswordManagementUseCase,
+  SetOrChangePasswordInput,
+} from '../interfaces/inbound/password-management.interface.js';
 import {
   AUTH_IDENTITY_REPOSITORY,
   type AuthIdentityRepository,
-} from '../interfaces/auth-identity-repository.interface.js';
+} from '../interfaces/outbound/auth-identity-repository.interface.js';
 import {
   AUTH_SESSION_REPOSITORY,
   type AuthSessionRepository,
-} from '../interfaces/auth-session-repository.interface.js';
+} from '../interfaces/outbound/auth-session-repository.interface.js';
 import {
   PASSWORD_HASHER,
   type PasswordHasherPort,
-} from '../interfaces/password-hasher.interface.js';
-
-export interface SetOrChangePasswordInput {
-  currentPassword?: string;
-  newPassword: string;
-  currentSessionId?: string;
-}
+} from '../interfaces/outbound/password-hasher.interface.js';
 
 @Injectable()
-export class PasswordManagementService {
+export class PasswordManagementService implements PasswordManagementUseCase {
   constructor(
     @Inject(AUTH_IDENTITY_REPOSITORY)
     private readonly authIdentityRepository: AuthIdentityRepository,
@@ -34,11 +35,12 @@ export class PasswordManagementService {
     private readonly authSessionRepository: AuthSessionRepository,
     @Inject(PASSWORD_HASHER)
     private readonly passwordHasher: PasswordHasherPort,
-    private readonly userAccountsService: UserAccountsService,
+    @Inject(USER_ACCOUNTS_USE_CASE)
+    private readonly userAccountsUseCase: UserAccountsUseCase,
   ) {}
 
   async setOrChangePassword(userId: string, input: SetOrChangePasswordInput): Promise<void> {
-    const user = await this.userAccountsService.findById(userId);
+    const user = await this.userAccountsUseCase.findById(userId);
     if (!user) {
       throw new InvalidCredentialsException();
     }

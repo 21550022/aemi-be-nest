@@ -1,16 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { User } from '../../domain/models/user.model.js';
-import { USER_REPOSITORY, type UserRepository } from '../interfaces/user-repository.interface.js';
-
-export interface CreateUserFromVerifiedIdentityInput {
-  email: string;
-  emailVerified: boolean;
-  displayName: string;
-  avatarUrl?: string | null;
-}
+import type {
+  CreateUserFromVerifiedIdentityInput,
+  UserAccountsUseCase,
+} from '../interfaces/inbound/user-accounts.interface.js';
+import {
+  USER_REPOSITORY,
+  type UserRepository,
+} from '../interfaces/outbound/user-repository.interface.js';
 
 @Injectable()
-export class UserAccountsService {
+export class UserAccountsService implements UserAccountsUseCase {
   constructor(
     @Inject(USER_REPOSITORY)
     private readonly userRepository: UserRepository,

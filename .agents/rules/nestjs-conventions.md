@@ -22,10 +22,10 @@ src/
 └── modules/
     └── <module-name>/       # kebab-case chuẩn Nest: danh từ đếm được số nhiều (users, suppliers, carts, purchases, vouchers, banners, parcels, addresses, campaigns, portfolios, notifications, configs); miền không đếm được giữ nguyên (auth, catalog, stocking, reporting)
         ├── <module-name>.module.ts             # Composition root của module: nối DI tokens & controllers theo realm
-        ├── presentation/                       # Tầng giao tiếp (Transport / Entrypoints)
+        ├── presentation/                       # Inbound Adapters (Transport / Entrypoints)
         │   ├── http/
         │   │   ├── shopfront/                  # Cổng khách mua sỉ (/api/v1/shopfront/...)
-        │   │   │   ├── <name>.controller.ts
+        │   │   │   ├── <name>.controller.ts    # Chỉ gọi Inbound Port (*UseCase / *_USE_CASE)
         │   │   │   └── dto/                    # <action>-<name>.dto.ts (dùng dto/, cấm dtos/ hoặc view-models/)
         │   │   ├── ops/                        # Cổng vận hành nội bộ (/api/v1/ops/...)
         │   │   │   ├── ops-<name>.controller.ts
@@ -38,8 +38,10 @@ src/
         │   │       └── dto/
         │   └── workers/                        # Queue consumers, cron schedulers, CLI handlers (*.handler.ts)
         ├── application/                        # Tầng điều phối Use Case (được dùng Nest DI decorators)
-        │   ├── services/                       # <flow>.service.ts + <flow>.service.spec.ts (tách theo luồng, tránh God Service)
-        │   ├── interfaces/                     # Inbound/Outbound Ports & Input/Output/ReadModel types (<name>.interface.ts + DI Token)
+        │   ├── services/                       # <flow>.service.ts + <flow>.service.spec.ts (implements *UseCase, tránh God Service)
+        │   ├── interfaces/                     # Tách theo hướng cho Tier 1 (giữ hậu tố .interface.ts, cấm .port.ts)
+        │   │   ├── inbound/                    # Use-case contracts (*UseCase + *_USE_CASE Symbol)
+        │   │   └── outbound/                   # Repository, Strategy, External Ports
         │   └── exceptions/                     # <name>.exception.ts
         ├── domain/                             # Tầng nghiệp vụ lõi — TypeScript thuần 100% (Bắt buộc ở Tier 1; tùy chọn ở Tier 2)
         │   ├── models/                         # Aggregate Root, Entity, Value Object (<name>.model.ts; cấm *.vo.ts)
@@ -47,20 +49,20 @@ src/
         │   ├── events/                         # <name>.event.ts
         │   ├── enums/                          # <name>.enum.ts
         │   └── exceptions/                     # <name>.exception.ts
-        └── infrastructure/                     # Tầng thực thi hạ tầng & Persistence
+        └── infrastructure/                     # Outbound Adapters & Persistence
             ├── persistence/
             │   ├── entities/                   # TypeORM entity (<singular>.entity.ts -> <Singular>Entity; cấm *.orm-entity.ts)
             │   ├── mappers/                    # [Tier 1] Chuyển đổi Domain Model <-> TypeORM Entity (<singular>.mapper.ts)
-            │   └── repositories/               # Thực thi Repository Port (<name>.repository.ts)
-            └── adapters/                       # External/cross-module adapters (<name>.adapter.ts)
+            │   └── repositories/               # Outbound Persistence Adapters thực thi Repository Port (<name>.repository.ts)
+            └── adapters/                       # Outbound External/Strategy/Cross-module Adapters (<name>.adapter.ts, <name>.strategy.ts)
 test/
 └── <realm>-<feature>.e2e-spec.ts               # E2E tests đặt tại test/; unit tests (*.spec.ts) đặt cạnh file nguồn trong src/
 ```
 
 - Chỉ tạo các thư mục con (`ops/`, `supplier/`, `webhooks/`, `workers/`, `policies/`, `events/`...) khi thực sự có code triển khai (YAGNI — không tạo sẵn thư mục rỗng).
 - **Phân tầng độ sâu theo Module Tiers:**
-  - **Tier 1 (Core Domains phức tạp:** `purchases`, `carts`, `stocking`, `catalog`, `vouchers`, `campaigns`, `parcels`, `auth`, `users`, `suppliers`**):** Bắt buộc có đầy đủ `domain/models/` (bảo vệ invariants, Value Object `Money` cho tiền tệ), `application/interfaces/` (Ports), và `infrastructure/persistence/mappers/`.
-  - **Tier 2 (Supporting / CRUD nhẹ:** `banners`, `addresses`, `configs`, `portfolios`, `reporting`**):** Giữ đúng khung `presentation/`, `application/`, `infrastructure/` để đồng bộ Multi-Realm và rule chiều import, nhưng được phép lược bỏ `domain/` và `mappers/` khi chưa có quy tắc nghiệp vụ phức tạp.
+  - **Tier 1 (Core Domains phức tạp:** `purchases`, `carts`, `stocking`, `catalog`, `vouchers`, `campaigns`, `parcels`, `auth`, `users`, `suppliers`**):** Bắt buộc có đầy đủ `domain/models/` (bảo vệ invariants, Value Object `Money` cho tiền tệ), `application/interfaces/{inbound,outbound}/` (`*UseCase` + `*_USE_CASE` cho Inbound Ports và Outbound Ports), và `infrastructure/persistence/mappers/`.
+  - **Tier 2 (Supporting / CRUD nhẹ:** `banners`, `addresses`, `configs`, `portfolios`, `reporting`**):** Giữ đúng khung `presentation/`, `application/`, `infrastructure/` để đồng bộ Multi-Realm và rule chiều import, nhưng được phép lược bỏ `domain/`, `mappers/`, và không bắt buộc tách `inbound/` nếu chưa có use-case/port phức tạp (YAGNI).
 
 ## 2. Chiều Phụ thuộc Một chiều & Ranh giới Liên Module
 
@@ -82,7 +84,7 @@ test/
   - Domain Model / Value Object: `<Name>` (`Order` trong `order.model.ts`, `Money` trong `money.model.ts`).
   - Controllers theo Realm: Shopfront giữ tên gọn (`OrdersController`), Ops dùng tiền tố `Ops*` (`OpsOrdersController`), Supplier dùng tiền tố `Supplier*` (`SupplierOrdersController`), Webhook dùng `<Provider>WebhookController` (`GhtkWebhookController`).
   - Abstract Classes: tiền tố `Abstract*` hoặc `Base*`. Exceptions: hậu tố `*Exception` (cấm `*Error`).
-- **Interfaces & DI Tokens:** Interfaces `PascalCase`, **cấm tiền tố `I`** (`OrderRepository`, `CheckoutInput`); interface cấu hình dùng hậu tố `*Options`. DI Tokens viết `UPPER_SNAKE_CASE` (`ORDER_REPOSITORY`, `CAMPAIGN_PRICING_PORT`).
+- **Interfaces & DI Tokens:** Interfaces `PascalCase`, **cấm tiền tố `I`** (`OrderRepository`, `CheckoutInput`, `AuthenticateUseCase`); Inbound Port dùng hậu tố `*UseCase` + DI Token `*_USE_CASE` (`AUTHENTICATE_USE_CASE`); interface cấu hình dùng hậu tố `*Options`. DI Tokens viết `UPPER_SNAKE_CASE` (`ORDER_REPOSITORY`, `CAMPAIGN_PRICING_PORT`). Giữ nguyên hậu tố file `.interface.ts` (không đổi thành `.port.ts`).
 - **Enums:** `PascalCase`, **cấm hậu tố `Enum`** (`OrderStatus`), members `UPPER_SNAKE_CASE`.
 - **Decorators:** `PascalCase` (`Public`, `OptionalAuth`, `CurrentUser`). Methods/Variables/Properties: `camelCase`.
 - **Đồng bộ DTO FE ↔ BE theo Realm:**

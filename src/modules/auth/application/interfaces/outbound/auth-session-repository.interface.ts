@@ -1,4 +1,4 @@
-import type { AuthSession } from '../../domain/models/auth-session.model.js';
+import type { AuthSession } from '../../../domain/models/auth-session.model.js';
 
 export const AUTH_SESSION_REPOSITORY = Symbol('AUTH_SESSION_REPOSITORY');
 

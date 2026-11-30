@@ -5,7 +5,7 @@ import { authConfig } from '../../../../config/auth.config.js';
 import type {
   GoogleTokenClaims,
   GoogleTokenVerifierPort,
-} from '../../application/interfaces/google-token-verifier.interface.js';
+} from '../../application/interfaces/outbound/google-token-verifier.interface.js';
 import { InvalidCredentialsException } from '../../domain/exceptions/auth.exception.js';
 
 const GOOGLE_JWKS_URI = 'https://www.googleapis.com/oauth2/v3/certs';

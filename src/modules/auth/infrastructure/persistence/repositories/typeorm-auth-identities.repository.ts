@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-import type { AuthIdentityRepository } from '../../../application/interfaces/auth-identity-repository.interface.js';
+import type { AuthIdentityRepository } from '../../../application/interfaces/outbound/auth-identity-repository.interface.js';
 import { AuthProvider } from '../../../domain/enums/auth-provider.enum.js';
 import type { AuthIdentity } from '../../../domain/models/auth-identity.model.js';
 import { AuthIdentityEntity } from '../entities/auth-identity.entity.js';

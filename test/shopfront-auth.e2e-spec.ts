@@ -8,7 +8,7 @@ import {
   GOOGLE_TOKEN_VERIFIER,
   type GoogleTokenClaims,
   type GoogleTokenVerifierPort,
-} from '../src/modules/auth/application/interfaces/google-token-verifier.interface.js';
+} from '../src/modules/auth/application/interfaces/outbound/google-token-verifier.interface.js';
 
 interface AuthResponseBody {
   accessToken: string;

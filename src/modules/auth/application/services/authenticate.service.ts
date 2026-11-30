@@ -1,5 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { UserAccountsService } from '../../../users/application/services/user-accounts.service.js';
+import {
+  USER_ACCOUNTS_USE_CASE,
+  type UserAccountsUseCase,
+} from '../../../users/application/interfaces/inbound/user-accounts.interface.js';
 import type { User } from '../../../users/domain/models/user.model.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
@@ -8,35 +11,30 @@ import {
 } from '../../domain/exceptions/auth.exception.js';
 import { AuthIdentity } from '../../domain/models/auth-identity.model.js';
 import { AuthSession } from '../../domain/models/auth-session.model.js';
+import type {
+  AuthenticateResult,
+  AuthenticateUseCase,
+} from '../interfaces/inbound/authenticate.interface.js';
 import {
   AUTH_IDENTITY_REPOSITORY,
   type AuthIdentityRepository,
-} from '../interfaces/auth-identity-repository.interface.js';
+} from '../interfaces/outbound/auth-identity-repository.interface.js';
 import {
   AUTH_SESSION_REPOSITORY,
   type AuthSessionRepository,
-} from '../interfaces/auth-session-repository.interface.js';
-import type { AuthCredentials, VerifiedIdentity } from '../interfaces/auth-strategy.interface.js';
+} from '../interfaces/outbound/auth-session-repository.interface.js';
+import type {
+  AuthCredentials,
+  VerifiedIdentity,
+} from '../interfaces/outbound/auth-strategy.interface.js';
 import {
   TOKEN_PROVIDER,
-  type AuthTokenPair,
   type TokenProviderPort,
-} from '../interfaces/token-provider.interface.js';
+} from '../interfaces/outbound/token-provider.interface.js';
 import { AuthStrategyRegistry } from './auth-strategy.registry.js';
 
-export interface AuthenticatedUserSummary {
-  id: string;
-  email: string;
-  displayName: string;
-  avatarUrl: string | null;
-}
-
-export interface AuthenticateResult extends AuthTokenPair {
-  user: AuthenticatedUserSummary;
-}
-
 @Injectable()
-export class AuthenticateService {
+export class AuthenticateService implements AuthenticateUseCase {
   constructor(
     private readonly strategyRegistry: AuthStrategyRegistry,
     @Inject(AUTH_IDENTITY_REPOSITORY)
@@ -45,7 +43,8 @@ export class AuthenticateService {
     private readonly authSessionRepository: AuthSessionRepository,
     @Inject(TOKEN_PROVIDER)
     private readonly tokenProvider: TokenProviderPort,
-    private readonly userAccountsService: UserAccountsService,
+    @Inject(USER_ACCOUNTS_USE_CASE)
+    private readonly userAccountsUseCase: UserAccountsUseCase,
   ) {}
 
   async authenticate(
@@ -89,7 +88,7 @@ export class AuthenticateService {
     );
 
     if (existingIdentity) {
-      const user = await this.userAccountsService.findById(existingIdentity.userId);
+      const user = await this.userAccountsUseCase.findById(existingIdentity.userId);
       if (!user) {
         throw new InvalidCredentialsException();
       }
@@ -100,9 +99,9 @@ export class AuthenticateService {
       throw new UnverifiedProviderEmailException();
     }
 
-    let user = await this.userAccountsService.findByEmail(verified.email);
+    let user = await this.userAccountsUseCase.findByEmail(verified.email);
     if (!user) {
-      user = await this.userAccountsService.createFromVerifiedIdentity({
+      user = await this.userAccountsUseCase.createFromVerifiedIdentity({
         email: verified.email,
         emailVerified: verified.emailVerified,
         displayName: verified.displayName,

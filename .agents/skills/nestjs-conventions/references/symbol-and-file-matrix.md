@@ -9,10 +9,10 @@
 | Hạ tầng lõi (Core) | `src/core/{database,redis,queue,filters,guards,interceptors,adapters,logger,middleware,pipes}/` | Singleton cấp toàn app, không chứa logic nghiệp vụ của riêng một domain |
 | Dùng chung (Common) | `src/common/{constants,decorators,dto,enums,exceptions,interfaces,pipes,utils}/` | Tiện ích stateless thuần; dùng `common/` (cấm `shared/`), `middleware/` số ít |
 | Cơ sở dữ liệu | `src/database/{migrations,seeds,factories}/` | Migration `synchronize: false`; Seed CLI idempotent cho dữ liệu ban đầu |
-| Presentation (Multi-Realm) | `src/modules/<module>/presentation/http/{shopfront,ops,supplier,webhooks}/` & `presentation/workers/` | Tách riêng controller và `dto/` theo từng cổng; không tạo thư mục cổng chưa dùng |
-| Application | `src/modules/<module>/application/{services,interfaces,exceptions}/` | Điều phối use case (`*.service.ts` + `*.service.spec.ts`), khai báo Ports & ReadModels (`*.interface.ts`) |
+| Presentation (Multi-Realm Inbound Adapters) | `src/modules/<module>/presentation/http/{shopfront,ops,supplier,webhooks}/` & `presentation/workers/` | Tách riêng controller và `dto/` theo từng cổng; gọi Inbound Port (`*_USE_CASE`); không tạo thư mục cổng chưa dùng |
+| Application | `src/modules/<module>/application/{services,interfaces/{inbound,outbound},exceptions}/` | Điều phối use case (`*.service.ts` + `*.service.spec.ts`), Tier 1 tách rõ `interfaces/inbound/` (`*UseCase`) và `interfaces/outbound/` |
 | Domain *(Tier 1 bắt buộc)* | `src/modules/<module>/domain/{models,policies,events,enums,exceptions}/` | TypeScript thuần 100%, không import framework/ORM; dùng `*.model.ts` cho Aggregate/Entity/ValueObject |
-| Infrastructure | `src/modules/<module>/infrastructure/persistence/{entities,mappers,repositories}/` & `infrastructure/adapters/` | TypeORM dùng `*.entity.ts` (`*Entity`), Mapper `*.mapper.ts`, Repo `*.repository.ts`, Adapter `*.adapter.ts` |
+| Infrastructure (Outbound Adapters) | `src/modules/<module>/infrastructure/persistence/{entities,mappers,repositories}/` & `infrastructure/adapters/` | TypeORM dùng `*.entity.ts` (`*Entity`), Mapper `*.mapper.ts`, Outbound Persistence Adapter `*.repository.ts`, Outbound Adapter `*.adapter.ts` |
 | E2E Tests | `test/<realm>-<feature>.e2e-spec.ts` | Unit tests (`*.spec.ts`) đặt ngay cạnh file nguồn trong `src/` |
 
 ## 2. Quy ước Đặt tên File & Symbol (Chuẩn hóa từ `web-architecture-huynt` sang Nest Pattern)
@@ -23,7 +23,8 @@
 | Controllers theo Realm | `purchases.controller.ts` *(shopfront)*, `ops-purchases.controller.ts` *(ops)*, `supplier-purchases.controller.ts` *(supplier)*, `ghtk-webhook.controller.ts` *(webhooks)* | `PurchasesController`, `OpsPurchasesController`, `SupplierPurchasesController`, `GhtkWebhookController` | Dùng trùng tên `PurchasesController` ở nhiều realm trong cùng module |
 | HTTP Request / Response DTO | `dto/create-purchase.dto.ts`, `dto/ops-cancel-order.dto.ts` | `CreatePurchaseDto`, `PurchaseResponseDto` *(sync 1-1 với FE)*; `OpsCancelOrderDto`, `SupplierOrderResponseDto` | `*.view-model.ts`, thư mục `dtos/`, trả trực tiếp `*Entity` |
 | Application Service (Use Case) | `services/checkout.service.ts` + `checkout.service.spec.ts` | `CheckoutService` | `*.use-case.ts`, God Service 3.000 dòng ôm mọi luồng |
-| Port / Input / ReadModel | `interfaces/purchase-repository.interface.ts` | `interface PurchaseRepository` + `const PURCHASE_REPOSITORY = Symbol('PURCHASE_REPOSITORY')` | Tiền tố `I` (`IPurchaseRepository`), đuôi `.port.ts`, `.command.ts`, `.read-model.ts` |
+| Inbound Port (Use Case Contract) | `interfaces/inbound/<flow>.interface.ts` | `interface CheckoutUseCase` + `const CHECKOUT_USE_CASE = Symbol('CHECKOUT_USE_CASE')` | `*.use-case.ts`, `*.port.ts`, tiền tố `I` |
+| Outbound Port / ReadModel | `interfaces/outbound/<name>.interface.ts` | `interface PurchaseRepository` + `const PURCHASE_REPOSITORY = Symbol('PURCHASE_REPOSITORY')` | Tiền tố `I` (`IPurchaseRepository`), đuôi `.port.ts`, `.command.ts`, `.read-model.ts` |
 | Domain Aggregate / VO | `models/purchase.model.ts`, `models/money.model.ts` | `Purchase`, `Money` | `*.vo.ts`, trùng `*.entity.ts` với TypeORM |
 | Domain Policy & Event | `policies/wholesale-pricing.policy.ts`, `events/purchase-created.event.ts` | `WholesalePricingPolicy`, `PurchaseCreatedEvent` | Nhúng `@Injectable()` hoặc TypeORM vào `domain/` |
 | TypeORM Entity | `entities/purchase.entity.ts` | `PurchaseEntity` | `purchase.orm-entity.ts`, trả `PurchaseEntity` ra ngoài `infrastructure/` |
@@ -33,9 +34,26 @@
 
 ## 3. Mẫu Code Chuẩn (4 Tầng + Multi-Realm + ESM `.js`)
 
-### 3.1. Port Interface & DI Token (`application/interfaces/purchase-repository.interface.ts`)
+### 3.1. Inbound & Outbound Port Interfaces (`application/interfaces/{inbound,outbound}/`)
 ```ts
-import type { Purchase } from '../../domain/models/purchase.model.js';
+// application/interfaces/inbound/checkout.interface.ts
+export const CHECKOUT_USE_CASE = Symbol('CHECKOUT_USE_CASE');
+
+export interface CheckoutInput {
+  userId: string;
+  checkoutSessionId: string;
+}
+
+export interface CheckoutResult {
+  serialNumber: string;
+}
+
+export interface CheckoutUseCase {
+  execute(input: CheckoutInput): Promise<CheckoutResult>;
+}
+
+// application/interfaces/outbound/purchase-repository.interface.ts
+import type { Purchase } from '../../../domain/models/purchase.model.js';
 
 export const PURCHASE_REPOSITORY = Symbol('PURCHASE_REPOSITORY');
 
@@ -49,14 +67,18 @@ export interface PurchaseRepository {
 ```ts
 import { Inject, Injectable } from '@nestjs/common';
 import { Purchase } from '../../domain/models/purchase.model.js';
+import type {
+  CheckoutInput,
+  CheckoutResult,
+  CheckoutUseCase,
+} from '../interfaces/inbound/checkout.interface.js';
 import {
   PURCHASE_REPOSITORY,
   type PurchaseRepository,
-} from '../interfaces/purchase-repository.interface.js';
-import type { CheckoutInput, CheckoutResult } from '../interfaces/checkout.interface.js';
+} from '../interfaces/outbound/purchase-repository.interface.js';
 
 @Injectable()
-export class CheckoutService {
+export class CheckoutService implements CheckoutUseCase {
   constructor(
     @Inject(PURCHASE_REPOSITORY)
     private readonly purchaseRepository: PurchaseRepository,
@@ -70,18 +92,24 @@ export class CheckoutService {
 }
 ```
 
-### 3.3. Shopfront Controller & DTO Sync FE (`presentation/http/shopfront/purchases.controller.ts`)
+### 3.3. Shopfront Controller — Inbound Adapter (`presentation/http/shopfront/purchases.controller.ts`)
 ```ts
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Inject, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../../../../common/decorators/current-user.decorator.js';
-import { CheckoutService } from '../../../application/services/checkout.service.js';
+import {
+  CHECKOUT_USE_CASE,
+  type CheckoutUseCase,
+} from '../../../application/interfaces/inbound/checkout.interface.js';
 import { CreatePurchaseDto, CreatePurchaseResponseDto } from './dto/create-purchase.dto.js';
 
 @ApiTags('shopfront/purchases')
 @Controller('api/v1/shopfront/purchases')
 export class PurchasesController {
-  constructor(private readonly checkoutService: CheckoutService) {}
+  constructor(
+    @Inject(CHECKOUT_USE_CASE)
+    private readonly checkoutUseCase: CheckoutUseCase,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Đặt đơn mua sỉ từ Checkout Session' })
@@ -90,11 +118,9 @@ export class PurchasesController {
     @CurrentUser('userId') userId: string,
     @Body() dto: CreatePurchaseDto,
   ): Promise<CreatePurchaseResponseDto> {
-    const result = await this.checkoutService.execute({
+    const result = await this.checkoutUseCase.execute({
       userId,
       checkoutSessionId: dto.checkoutSessionId,
-      shippingAddressId: dto.shippingAddressId,
-      paymentMethod: dto.paymentMethod,
     });
     return { serialNumber: result.serialNumber };
   }
@@ -105,7 +131,8 @@ export class PurchasesController {
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PURCHASE_REPOSITORY } from './application/interfaces/purchase-repository.interface.js';
+import { CHECKOUT_USE_CASE } from './application/interfaces/inbound/checkout.interface.js';
+import { PURCHASE_REPOSITORY } from './application/interfaces/outbound/purchase-repository.interface.js';
 import { CheckoutService } from './application/services/checkout.service.js';
 import { PurchaseEntity } from './infrastructure/persistence/entities/purchase.entity.js';
 import { PurchaseMapper } from './infrastructure/persistence/mappers/purchase.mapper.js';
@@ -116,14 +143,17 @@ import { PurchasesController } from './presentation/http/shopfront/purchases.con
   imports: [TypeOrmModule.forFeature([PurchaseEntity])],
   controllers: [PurchasesController],
   providers: [
-    CheckoutService,
     PurchaseMapper,
     {
       provide: PURCHASE_REPOSITORY,
       useClass: TypeOrmPurchasesRepository,
     },
+    {
+      provide: CHECKOUT_USE_CASE,
+      useClass: CheckoutService,
+    },
   ],
-  exports: [CheckoutService],
+  exports: [CHECKOUT_USE_CASE],
 })
 export class PurchasesModule {}
 ```

@@ -1,4 +1,4 @@
-import type { User } from '../../domain/models/user.model.js';
+import type { User } from '../../../domain/models/user.model.js';
 
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
 

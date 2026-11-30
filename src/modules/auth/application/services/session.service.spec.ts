@@ -1,7 +1,7 @@
 import { UserStatus } from '../../../users/domain/enums/user-status.enum.js';
 import { UserSuspendedException } from '../../../users/domain/exceptions/user-suspended.exception.js';
 import { User } from '../../../users/domain/models/user.model.js';
-import type { UserRepository } from '../../../users/application/interfaces/user-repository.interface.js';
+import type { UserRepository } from '../../../users/application/interfaces/outbound/user-repository.interface.js';
 import { UserAccountsService } from '../../../users/application/services/user-accounts.service.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
@@ -11,13 +11,13 @@ import {
 } from '../../domain/exceptions/auth.exception.js';
 import { AuthIdentity } from '../../domain/models/auth-identity.model.js';
 import { AuthSession } from '../../domain/models/auth-session.model.js';
-import type { AuthIdentityRepository } from '../interfaces/auth-identity-repository.interface.js';
-import type { AuthSessionRepository } from '../interfaces/auth-session-repository.interface.js';
+import type { AuthIdentityRepository } from '../interfaces/outbound/auth-identity-repository.interface.js';
+import type { AuthSessionRepository } from '../interfaces/outbound/auth-session-repository.interface.js';
 import type {
   AccessTokenPayload,
   AuthTokenPair,
   TokenProviderPort,
-} from '../interfaces/token-provider.interface.js';
+} from '../interfaces/outbound/token-provider.interface.js';
 import { SessionService } from './session.service.js';
 
 class InMemoryUserRepository implements UserRepository {

@@ -1,5 +1,5 @@
-import type { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
-import type { AuthIdentity } from '../../domain/models/auth-identity.model.js';
+import type { AuthProvider } from '../../../domain/enums/auth-provider.enum.js';
+import type { AuthIdentity } from '../../../domain/models/auth-identity.model.js';
 
 export const AUTH_IDENTITY_REPOSITORY = Symbol('AUTH_IDENTITY_REPOSITORY');
 

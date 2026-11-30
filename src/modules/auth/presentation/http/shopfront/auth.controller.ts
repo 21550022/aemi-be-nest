@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
   Put,
   UnauthorizedException,
@@ -23,9 +24,18 @@ import {
 } from '../../../../../common/decorators/current-user.decorator.js';
 import { Public } from '../../../../../common/decorators/public.decorator.js';
 import { UserSuspendedException } from '../../../../users/domain/exceptions/user-suspended.exception.js';
-import { AuthenticateService } from '../../../application/services/authenticate.service.js';
-import { PasswordManagementService } from '../../../application/services/password-management.service.js';
-import { SessionService } from '../../../application/services/session.service.js';
+import {
+  AUTHENTICATE_USE_CASE,
+  type AuthenticateUseCase,
+} from '../../../application/interfaces/inbound/authenticate.interface.js';
+import {
+  PASSWORD_MANAGEMENT_USE_CASE,
+  type PasswordManagementUseCase,
+} from '../../../application/interfaces/inbound/password-management.interface.js';
+import {
+  SESSION_USE_CASE,
+  type SessionUseCase,
+} from '../../../application/interfaces/inbound/session.interface.js';
 import { AuthProvider } from '../../../domain/enums/auth-provider.enum.js';
 import {
   CurrentPasswordRequiredException,
@@ -47,9 +57,12 @@ import { SetPasswordDto } from './dto/set-password.dto.js';
 @Controller('api/v1/shopfront/auth')
 export class AuthController {
   constructor(
-    private readonly authenticateService: AuthenticateService,
-    private readonly sessionService: SessionService,
-    private readonly passwordManagementService: PasswordManagementService,
+    @Inject(AUTHENTICATE_USE_CASE)
+    private readonly authenticateUseCase: AuthenticateUseCase,
+    @Inject(SESSION_USE_CASE)
+    private readonly sessionUseCase: SessionUseCase,
+    @Inject(PASSWORD_MANAGEMENT_USE_CASE)
+    private readonly passwordManagementUseCase: PasswordManagementUseCase,
   ) {}
 
   @Public()
@@ -59,7 +72,7 @@ export class AuthController {
   @ApiOkResponse({ type: AuthResponseDto })
   googleLogin(@Body() dto: GoogleLoginDto): Promise<AuthResponseDto> {
     return this.execute(() =>
-      this.authenticateService.authenticate(AuthProvider.GOOGLE, {
+      this.authenticateUseCase.authenticate(AuthProvider.GOOGLE, {
         idToken: dto.idToken,
       }),
     );
@@ -72,7 +85,7 @@ export class AuthController {
   @ApiOkResponse({ type: AuthResponseDto })
   login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
     return this.execute(() =>
-      this.authenticateService.authenticate(AuthProvider.PASSWORD, {
+      this.authenticateUseCase.authenticate(AuthProvider.PASSWORD, {
         email: dto.email,
         password: dto.password,
       }),
@@ -85,7 +98,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Rotate refresh token and issue a new token pair' })
   @ApiOkResponse({ type: AuthResponseDto })
   refresh(@Body() dto: RefreshTokenDto): Promise<AuthResponseDto> {
-    return this.execute(() => this.sessionService.refresh(dto.refreshToken));
+    return this.execute(() => this.sessionUseCase.refresh(dto.refreshToken));
   }
 
   @ApiBearerAuth()
@@ -94,7 +107,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Revoke the current refresh token session' })
   @ApiNoContentResponse()
   logout(@Body() dto: LogoutDto): Promise<void> {
-    return this.execute(() => this.sessionService.logout(dto.refreshToken));
+    return this.execute(() => this.sessionUseCase.logout(dto.refreshToken));
   }
 
   @ApiBearerAuth()
@@ -102,7 +115,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Get the authenticated user profile' })
   @ApiOkResponse({ type: CurrentUserDto })
   me(@CurrentUser() user: AuthenticatedUser): Promise<CurrentUserDto> {
-    return this.execute(() => this.sessionService.getCurrentUser(user.userId));
+    return this.execute(() => this.sessionUseCase.getCurrentUser(user.userId));
   }
 
   @ApiBearerAuth()
@@ -112,7 +125,7 @@ export class AuthController {
   @ApiNoContentResponse()
   setPassword(@CurrentUser() user: AuthenticatedUser, @Body() dto: SetPasswordDto): Promise<void> {
     return this.execute(() =>
-      this.passwordManagementService.setOrChangePassword(user.userId, {
+      this.passwordManagementUseCase.setOrChangePassword(user.userId, {
         currentPassword: dto.currentPassword,
         newPassword: dto.newPassword,
       }),

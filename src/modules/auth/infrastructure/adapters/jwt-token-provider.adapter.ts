@@ -9,7 +9,7 @@ import type {
   AccessTokenPayload,
   AuthTokenPair,
   TokenProviderPort,
-} from '../../application/interfaces/token-provider.interface.js';
+} from '../../application/interfaces/outbound/token-provider.interface.js';
 import { InvalidCredentialsException } from '../../domain/exceptions/auth.exception.js';
 
 @Injectable()

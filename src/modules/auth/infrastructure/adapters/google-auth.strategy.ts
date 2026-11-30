@@ -3,11 +3,11 @@ import type {
   AuthCredentials,
   AuthStrategy,
   VerifiedIdentity,
-} from '../../application/interfaces/auth-strategy.interface.js';
+} from '../../application/interfaces/outbound/auth-strategy.interface.js';
 import {
   GOOGLE_TOKEN_VERIFIER,
   type GoogleTokenVerifierPort,
-} from '../../application/interfaces/google-token-verifier.interface.js';
+} from '../../application/interfaces/outbound/google-token-verifier.interface.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import { InvalidCredentialsException } from '../../domain/exceptions/auth.exception.js';
 

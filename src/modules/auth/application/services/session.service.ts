@@ -1,6 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { UserAccountsService } from '../../../users/application/services/user-accounts.service.js';
-import type { UserStatus } from '../../../users/domain/enums/user-status.enum.js';
+import {
+  USER_ACCOUNTS_USE_CASE,
+  type UserAccountsUseCase,
+} from '../../../users/application/interfaces/inbound/user-accounts.interface.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
   InvalidCredentialsException,
@@ -8,29 +10,26 @@ import {
   RefreshTokenReuseDetectedException,
 } from '../../domain/exceptions/auth.exception.js';
 import { AuthSession } from '../../domain/models/auth-session.model.js';
+import type { AuthenticateResult } from '../interfaces/inbound/authenticate.interface.js';
+import type {
+  CurrentUserProfile,
+  SessionUseCase,
+} from '../interfaces/inbound/session.interface.js';
 import {
   AUTH_IDENTITY_REPOSITORY,
   type AuthIdentityRepository,
-} from '../interfaces/auth-identity-repository.interface.js';
+} from '../interfaces/outbound/auth-identity-repository.interface.js';
 import {
   AUTH_SESSION_REPOSITORY,
   type AuthSessionRepository,
-} from '../interfaces/auth-session-repository.interface.js';
-import { TOKEN_PROVIDER, type TokenProviderPort } from '../interfaces/token-provider.interface.js';
-import type { AuthenticateResult } from './authenticate.service.js';
-
-export interface CurrentUserProfile {
-  id: string;
-  email: string;
-  emailVerified: boolean;
-  displayName: string;
-  avatarUrl: string | null;
-  status: UserStatus;
-  hasPassword: boolean;
-}
+} from '../interfaces/outbound/auth-session-repository.interface.js';
+import {
+  TOKEN_PROVIDER,
+  type TokenProviderPort,
+} from '../interfaces/outbound/token-provider.interface.js';
 
 @Injectable()
-export class SessionService {
+export class SessionService implements SessionUseCase {
   constructor(
     @Inject(AUTH_SESSION_REPOSITORY)
     private readonly authSessionRepository: AuthSessionRepository,
@@ -38,7 +37,8 @@ export class SessionService {
     private readonly authIdentityRepository: AuthIdentityRepository,
     @Inject(TOKEN_PROVIDER)
     private readonly tokenProvider: TokenProviderPort,
-    private readonly userAccountsService: UserAccountsService,
+    @Inject(USER_ACCOUNTS_USE_CASE)
+    private readonly userAccountsUseCase: UserAccountsUseCase,
   ) {}
 
   async refresh(refreshToken: string): Promise<AuthenticateResult> {
@@ -58,7 +58,7 @@ export class SessionService {
       throw new InvalidRefreshTokenException();
     }
 
-    const user = await this.userAccountsService.findById(session.userId);
+    const user = await this.userAccountsUseCase.findById(session.userId);
     if (!user) {
       throw new InvalidRefreshTokenException();
     }
@@ -104,7 +104,7 @@ export class SessionService {
   }
 
   async getCurrentUser(userId: string): Promise<CurrentUserProfile> {
-    const user = await this.userAccountsService.findById(userId);
+    const user = await this.userAccountsUseCase.findById(userId);
     if (!user) {
       throw new InvalidCredentialsException();
     }

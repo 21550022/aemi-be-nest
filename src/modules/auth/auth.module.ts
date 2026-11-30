@@ -3,12 +3,15 @@ import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ShopfrontAuthGuard, TOKEN_VERIFIER } from '../../core/guards/shopfront-auth.guard.js';
 import { UsersModule } from '../users/users.module.js';
-import { AUTH_IDENTITY_REPOSITORY } from './application/interfaces/auth-identity-repository.interface.js';
-import { AUTH_SESSION_REPOSITORY } from './application/interfaces/auth-session-repository.interface.js';
-import { AUTH_STRATEGIES } from './application/interfaces/auth-strategy.interface.js';
-import { GOOGLE_TOKEN_VERIFIER } from './application/interfaces/google-token-verifier.interface.js';
-import { PASSWORD_HASHER } from './application/interfaces/password-hasher.interface.js';
-import { TOKEN_PROVIDER } from './application/interfaces/token-provider.interface.js';
+import { AUTHENTICATE_USE_CASE } from './application/interfaces/inbound/authenticate.interface.js';
+import { PASSWORD_MANAGEMENT_USE_CASE } from './application/interfaces/inbound/password-management.interface.js';
+import { SESSION_USE_CASE } from './application/interfaces/inbound/session.interface.js';
+import { AUTH_IDENTITY_REPOSITORY } from './application/interfaces/outbound/auth-identity-repository.interface.js';
+import { AUTH_SESSION_REPOSITORY } from './application/interfaces/outbound/auth-session-repository.interface.js';
+import { AUTH_STRATEGIES } from './application/interfaces/outbound/auth-strategy.interface.js';
+import { GOOGLE_TOKEN_VERIFIER } from './application/interfaces/outbound/google-token-verifier.interface.js';
+import { PASSWORD_HASHER } from './application/interfaces/outbound/password-hasher.interface.js';
+import { TOKEN_PROVIDER } from './application/interfaces/outbound/token-provider.interface.js';
 import { AuthStrategyRegistry } from './application/services/auth-strategy.registry.js';
 import { AuthenticateService } from './application/services/authenticate.service.js';
 import { PasswordManagementService } from './application/services/password-management.service.js';
@@ -68,14 +71,23 @@ import { AuthController } from './presentation/http/shopfront/auth.controller.js
       inject: [GoogleAuthStrategy, PasswordAuthStrategy],
     },
     AuthStrategyRegistry,
-    AuthenticateService,
-    SessionService,
-    PasswordManagementService,
+    {
+      provide: AUTHENTICATE_USE_CASE,
+      useClass: AuthenticateService,
+    },
+    {
+      provide: SESSION_USE_CASE,
+      useClass: SessionService,
+    },
+    {
+      provide: PASSWORD_MANAGEMENT_USE_CASE,
+      useClass: PasswordManagementService,
+    },
     {
       provide: APP_GUARD,
       useClass: ShopfrontAuthGuard,
     },
   ],
-  exports: [AuthenticateService, SessionService, PasswordManagementService, TOKEN_VERIFIER],
+  exports: [AUTHENTICATE_USE_CASE, SESSION_USE_CASE, PASSWORD_MANAGEMENT_USE_CASE, TOKEN_VERIFIER],
 })
 export class AuthModule {}

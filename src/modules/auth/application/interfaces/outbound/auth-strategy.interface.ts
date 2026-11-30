@@ -1,4 +1,4 @@
-import type { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
+import type { AuthProvider } from '../../../domain/enums/auth-provider.enum.js';
 
 export const AUTH_STRATEGIES = Symbol('AUTH_STRATEGIES');
 

@@ -2,16 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   AUTH_IDENTITY_REPOSITORY,
   type AuthIdentityRepository,
-} from '../../application/interfaces/auth-identity-repository.interface.js';
+} from '../../application/interfaces/outbound/auth-identity-repository.interface.js';
 import type {
   AuthCredentials,
   AuthStrategy,
   VerifiedIdentity,
-} from '../../application/interfaces/auth-strategy.interface.js';
+} from '../../application/interfaces/outbound/auth-strategy.interface.js';
 import {
   PASSWORD_HASHER,
   type PasswordHasherPort,
-} from '../../application/interfaces/password-hasher.interface.js';
+} from '../../application/interfaces/outbound/password-hasher.interface.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import { InvalidCredentialsException } from '../../domain/exceptions/auth.exception.js';
 

@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import { UnsupportedAuthProviderException } from '../../domain/exceptions/auth.exception.js';
-import { AUTH_STRATEGIES, type AuthStrategy } from '../interfaces/auth-strategy.interface.js';
+import {
+  AUTH_STRATEGIES,
+  type AuthStrategy,
+} from '../interfaces/outbound/auth-strategy.interface.js';
 
 @Injectable()
 export class AuthStrategyRegistry {
