@@ -6,27 +6,27 @@ values:
     type: default
     description: Local NestJS server base URL (PORT=8000)
   - key: google_client_id
-    value: '866215291472-aefjjdb7j8ethn7qjjs0d6d468c0sbdk.apps.googleusercontent.com'
+    value: ''
     enabled: true
     type: default
     description: Google OAuth 2.0 Web Client ID (aemi-shopfront-local)
   - key: google_client_secret
     value: ''
     enabled: true
-    type: secret
-    description: Paste Google OAuth Client Secret in Postman Current Value (never commit)
+    type: default
+    description: Paste Google OAuth Client Secret in Postman Current Value (do not commit)
   - key: google_id_token
     value: ''
     enabled: true
-    type: secret
+    type: default
     description: Paste Google id_token (JWT eyJ...) obtained from Postman OAuth 2.0 flow
   - key: access_token
     value: ''
     enabled: true
-    type: secret
+    type: default
     description: Shopfront JWT accessToken (auto-populated by login/refresh scripts)
   - key: refresh_token
     value: ''
     enabled: true
-    type: secret
+    type: default
     description: Shopfront refreshToken (auto-populated by login/refresh scripts)
