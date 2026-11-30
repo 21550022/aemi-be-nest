@@ -1,21 +1,11 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  Index,
-  PrimaryGeneratedColumn,
-  Unique,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity, Index, Unique } from 'typeorm';
+import { BaseEntity } from '../../../../../common/entities/base.entity.js';
 import { AuthProvider } from '../../../domain/enums/auth-provider.enum.js';
 
 @Entity('auth_identities')
 @Unique(['provider', 'providerSubject'])
 @Index(['userId'])
-export class AuthIdentityEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class AuthIdentityEntity extends BaseEntity {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
@@ -27,10 +17,4 @@ export class AuthIdentityEntity {
 
   @Column({ name: 'secret_hash', type: 'varchar', length: 255, nullable: true })
   secretHash: string | null;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

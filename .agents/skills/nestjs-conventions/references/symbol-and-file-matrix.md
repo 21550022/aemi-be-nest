@@ -27,7 +27,7 @@
 | Outbound Port / ReadModel | `interfaces/outbound/<name>.interface.ts` | `interface PurchaseRepository` + `const PURCHASE_REPOSITORY = Symbol('PURCHASE_REPOSITORY')` | Tiền tố `I` (`IPurchaseRepository`), đuôi `.port.ts`, `.command.ts`, `.read-model.ts` |
 | Domain Aggregate / VO | `models/purchase.model.ts`, `models/money.model.ts` | `Purchase`, `Money` | `*.vo.ts`, trùng `*.entity.ts` với TypeORM |
 | Domain Policy & Event | `policies/wholesale-pricing.policy.ts`, `events/purchase-created.event.ts` | `WholesalePricingPolicy`, `PurchaseCreatedEvent` | Nhúng `@Injectable()` hoặc TypeORM vào `domain/` |
-| TypeORM Entity | `entities/purchase.entity.ts` | `PurchaseEntity` | `purchase.orm-entity.ts`, trả `PurchaseEntity` ra ngoài `infrastructure/` |
+| TypeORM Entity | `entities/purchase.entity.ts` | `PurchaseEntity` (kế thừa `BaseEntity` tại `src/common/entities/base.entity.js`) | `purchase.orm-entity.ts`, trả `PurchaseEntity` ra ngoài `infrastructure/` |
 | Persistence Mapper | `mappers/purchase.mapper.ts` | `PurchaseMapper` | Map dữ liệu DB ngay trong Controller |
 | Repository & Adapter | `repositories/typeorm-purchases.repository.ts`, `adapters/ghtk-shipping.adapter.ts` | `TypeOrmPurchasesRepository`, `GhtkShippingAdapter` | `*Impl`, import trực tiếp Repository sang module khác |
 | Enums & Exceptions | `enums/purchase-status.enum.ts`, `exceptions/insufficient-stock.exception.ts` | `enum PurchaseStatus { PENDING = 'PENDING' }`, `InsufficientStockException` | `PurchaseStatusEnum`, `InsufficientStockError` |

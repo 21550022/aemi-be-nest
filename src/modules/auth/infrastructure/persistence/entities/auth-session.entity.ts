@@ -1,12 +1,10 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
+import { BaseEntity } from '../../../../../common/entities/base.entity.js';
 
 @Entity('auth_sessions')
 @Index(['userId'])
 @Index(['familyId'])
-export class AuthSessionEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class AuthSessionEntity extends BaseEntity {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
@@ -21,7 +19,4 @@ export class AuthSessionEntity {
 
   @Column({ name: 'revoked_at', type: 'timestamptz', nullable: true })
   revokedAt: Date | null;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
 }
