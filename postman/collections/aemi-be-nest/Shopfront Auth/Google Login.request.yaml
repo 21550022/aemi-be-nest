@@ -1,7 +1,30 @@
 $kind: http-request
-description: Đăng nhập hoặc tự động đăng ký bằng Google ID Token.
+description: Đăng nhập hoặc tự động đăng ký bằng Google ID Token. Mở tab Authorization -> Get New Access Token để lấy id_token từ Gmail.
 url: "{{base_url}}/api/v1/shopfront/auth/google"
 method: POST
+auth:
+  type: oauth2
+  credentials:
+    - key: tokenName
+      value: Google GIS ID Token
+    - key: grant_type
+      value: authorization_code
+    - key: useBrowser
+      value: 'true'
+    - key: redirect_uri
+      value: https://oauth.pstmn.io/v1/callback
+    - key: authUrl
+      value: https://accounts.google.com/o/oauth2/v2/auth
+    - key: accessTokenUrl
+      value: https://oauth2.googleapis.com/token
+    - key: clientId
+      value: '{{google_client_id}}'
+    - key: clientSecret
+      value: '{{google_client_secret}}'
+    - key: scope
+      value: openid email profile
+    - key: client_authentication
+      value: body
 headers:
   - key: Content-Type
     value: application/json
