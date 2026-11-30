@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  USER_ACCOUNTS_USE_CASE,
-  type UserAccountsUseCase,
-} from '../../../users/application/interfaces/inbound/user-accounts.interface.js';
+  USERS_USE_CASE,
+  type UsersUseCase,
+} from '../../../users/application/interfaces/inbound/users.interface.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
   InvalidCredentialsException,
@@ -37,8 +37,8 @@ export class SessionService implements SessionUseCase {
     private readonly authIdentityRepository: AuthIdentityRepository,
     @Inject(TOKEN_PROVIDER)
     private readonly tokenProvider: TokenProviderPort,
-    @Inject(USER_ACCOUNTS_USE_CASE)
-    private readonly userAccountsUseCase: UserAccountsUseCase,
+    @Inject(USERS_USE_CASE)
+    private readonly usersUseCase: UsersUseCase,
   ) {}
 
   async refresh(refreshToken: string): Promise<AuthenticateResult> {
@@ -58,7 +58,7 @@ export class SessionService implements SessionUseCase {
       throw new InvalidRefreshTokenException();
     }
 
-    const user = await this.userAccountsUseCase.findById(session.userId);
+    const user = await this.usersUseCase.findById(session.userId);
     if (!user) {
       throw new InvalidRefreshTokenException();
     }
@@ -104,7 +104,7 @@ export class SessionService implements SessionUseCase {
   }
 
   async getCurrentUser(userId: string): Promise<CurrentUserProfile> {
-    const user = await this.userAccountsUseCase.findById(userId);
+    const user = await this.usersUseCase.findById(userId);
     if (!user) {
       throw new InvalidCredentialsException();
     }

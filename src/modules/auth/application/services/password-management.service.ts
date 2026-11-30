@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  USER_ACCOUNTS_USE_CASE,
-  type UserAccountsUseCase,
-} from '../../../users/application/interfaces/inbound/user-accounts.interface.js';
+  USERS_USE_CASE,
+  type UsersUseCase,
+} from '../../../users/application/interfaces/inbound/users.interface.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
   CurrentPasswordRequiredException,
@@ -35,12 +35,12 @@ export class PasswordManagementService implements PasswordManagementUseCase {
     private readonly authSessionRepository: AuthSessionRepository,
     @Inject(PASSWORD_HASHER)
     private readonly passwordHasher: PasswordHasherPort,
-    @Inject(USER_ACCOUNTS_USE_CASE)
-    private readonly userAccountsUseCase: UserAccountsUseCase,
+    @Inject(USERS_USE_CASE)
+    private readonly usersUseCase: UsersUseCase,
   ) {}
 
   async setOrChangePassword(userId: string, input: SetOrChangePasswordInput): Promise<void> {
-    const user = await this.userAccountsUseCase.findById(userId);
+    const user = await this.usersUseCase.findById(userId);
     if (!user) {
       throw new InvalidCredentialsException();
     }

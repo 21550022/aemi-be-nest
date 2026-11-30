@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  USER_ACCOUNTS_USE_CASE,
-  type UserAccountsUseCase,
-} from '../../../users/application/interfaces/inbound/user-accounts.interface.js';
+  USERS_USE_CASE,
+  type UsersUseCase,
+} from '../../../users/application/interfaces/inbound/users.interface.js';
 import type { User } from '../../../users/domain/models/user.model.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
@@ -43,8 +43,8 @@ export class AuthenticateService implements AuthenticateUseCase {
     private readonly authSessionRepository: AuthSessionRepository,
     @Inject(TOKEN_PROVIDER)
     private readonly tokenProvider: TokenProviderPort,
-    @Inject(USER_ACCOUNTS_USE_CASE)
-    private readonly userAccountsUseCase: UserAccountsUseCase,
+    @Inject(USERS_USE_CASE)
+    private readonly usersUseCase: UsersUseCase,
   ) {}
 
   async authenticate(
@@ -88,7 +88,7 @@ export class AuthenticateService implements AuthenticateUseCase {
     );
 
     if (existingIdentity) {
-      const user = await this.userAccountsUseCase.findById(existingIdentity.userId);
+      const user = await this.usersUseCase.findById(existingIdentity.userId);
       if (!user) {
         throw new InvalidCredentialsException();
       }
@@ -99,9 +99,9 @@ export class AuthenticateService implements AuthenticateUseCase {
       throw new UnverifiedProviderEmailException();
     }
 
-    let user = await this.userAccountsUseCase.findByEmail(verified.email);
+    let user = await this.usersUseCase.findByEmail(verified.email);
     if (!user) {
-      user = await this.userAccountsUseCase.createFromVerifiedIdentity({
+      user = await this.usersUseCase.createFromVerifiedIdentity({
         email: verified.email,
         emailVerified: verified.emailVerified,
         displayName: verified.displayName,

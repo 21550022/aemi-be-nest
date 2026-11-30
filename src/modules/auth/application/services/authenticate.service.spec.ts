@@ -2,7 +2,7 @@ import { UserStatus } from '../../../users/domain/enums/user-status.enum.js';
 import { UserSuspendedException } from '../../../users/domain/exceptions/user-suspended.exception.js';
 import { User } from '../../../users/domain/models/user.model.js';
 import type { UserRepository } from '../../../users/application/interfaces/outbound/user-repository.interface.js';
-import { UserAccountsService } from '../../../users/application/services/user-accounts.service.js';
+import { UsersService } from '../../../users/application/services/users.service.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
   InvalidCredentialsException,
@@ -149,7 +149,7 @@ class FakeTokenProvider implements TokenProviderPort {
 
 describe('AuthenticateService', () => {
   let userRepo: InMemoryUserRepository;
-  let userAccountsService: UserAccountsService;
+  let usersService: UsersService;
   let identityRepo: InMemoryAuthIdentityRepository;
   let sessionRepo: InMemoryAuthSessionRepository;
   let tokenProvider: FakeTokenProvider;
@@ -159,7 +159,7 @@ describe('AuthenticateService', () => {
 
   beforeEach(() => {
     userRepo = new InMemoryUserRepository();
-    userAccountsService = new UserAccountsService(userRepo);
+    usersService = new UsersService(userRepo);
     identityRepo = new InMemoryAuthIdentityRepository();
     sessionRepo = new InMemoryAuthSessionRepository();
     tokenProvider = new FakeTokenProvider();
@@ -196,7 +196,7 @@ describe('AuthenticateService', () => {
       identityRepo,
       sessionRepo,
       tokenProvider,
-      userAccountsService,
+      usersService,
     );
   });
 
@@ -347,7 +347,7 @@ describe('AuthenticateService', () => {
       identityRepo,
       sessionRepo,
       tokenProvider,
-      userAccountsService,
+      usersService,
     );
 
     await expect(

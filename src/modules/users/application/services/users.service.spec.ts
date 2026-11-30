@@ -2,7 +2,7 @@ import { UserStatus } from '../../domain/enums/user-status.enum.js';
 import { UserSuspendedException } from '../../domain/exceptions/user-suspended.exception.js';
 import { User } from '../../domain/models/user.model.js';
 import type { UserRepository } from '../interfaces/outbound/user-repository.interface.js';
-import { UserAccountsService } from './user-accounts.service.js';
+import { UsersService } from './users.service.js';
 
 class InMemoryUserRepository implements UserRepository {
   private readonly usersById = new Map<string, User>();
@@ -27,13 +27,13 @@ class InMemoryUserRepository implements UserRepository {
   }
 }
 
-describe('UserAccountsService', () => {
+describe('UsersService', () => {
   let repository: InMemoryUserRepository;
-  let service: UserAccountsService;
+  let service: UsersService;
 
   beforeEach(() => {
     repository = new InMemoryUserRepository();
-    service = new UserAccountsService(repository);
+    service = new UsersService(repository);
   });
 
   describe('createFromVerifiedIdentity', () => {

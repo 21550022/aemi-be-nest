@@ -2,7 +2,7 @@ import { UserStatus } from '../../../users/domain/enums/user-status.enum.js';
 import { UserSuspendedException } from '../../../users/domain/exceptions/user-suspended.exception.js';
 import { User } from '../../../users/domain/models/user.model.js';
 import type { UserRepository } from '../../../users/application/interfaces/outbound/user-repository.interface.js';
-import { UserAccountsService } from '../../../users/application/services/user-accounts.service.js';
+import { UsersService } from '../../../users/application/services/users.service.js';
 import { AuthProvider } from '../../domain/enums/auth-provider.enum.js';
 import {
   CurrentPasswordRequiredException,
@@ -127,7 +127,7 @@ class FakePasswordHasher implements PasswordHasherPort {
 
 describe('PasswordManagementService', () => {
   let userRepo: InMemoryUserRepository;
-  let userAccountsService: UserAccountsService;
+  let usersService: UsersService;
   let identityRepo: InMemoryAuthIdentityRepository;
   let sessionRepo: InMemoryAuthSessionRepository;
   let passwordHasher: FakePasswordHasher;
@@ -136,7 +136,7 @@ describe('PasswordManagementService', () => {
 
   beforeEach(async () => {
     userRepo = new InMemoryUserRepository();
-    userAccountsService = new UserAccountsService(userRepo);
+    usersService = new UsersService(userRepo);
     identityRepo = new InMemoryAuthIdentityRepository();
     sessionRepo = new InMemoryAuthSessionRepository();
     passwordHasher = new FakePasswordHasher();
@@ -144,7 +144,7 @@ describe('PasswordManagementService', () => {
       identityRepo,
       sessionRepo,
       passwordHasher,
-      userAccountsService,
+      usersService,
     );
 
     user = User.create({
