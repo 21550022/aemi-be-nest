@@ -48,4 +48,25 @@ describe('P0 Core Infrastructure (e2e)', () => {
     expect(body.openapi).toMatch(/^3\./);
     expect(body.info.title).toBe('Aemi API');
   });
+
+  it('GET /docs-json/shopfront returns OpenAPI 3.x spec with bearerAuth', async () => {
+    const res = await request(app.getHttpServer()).get('/docs-json/shopfront').expect(200);
+    const body = res.body as {
+      openapi: string;
+      info: { title: string };
+      components?: {
+        securitySchemes?: Record<string, { type?: string; scheme?: string }>;
+      };
+      paths?: Record<string, unknown>;
+    };
+    expect(body.openapi).toMatch(/^3\./);
+    expect(body.info.title).toBe('Aemi Shopfront API');
+    expect(body.components?.securitySchemes?.bearer).toMatchObject({
+      type: 'http',
+      scheme: 'bearer',
+    });
+    expect(Object.keys(body.paths ?? {}).every(path => path.startsWith('/api/v1/shopfront'))).toBe(
+      true,
+    );
+  });
 });

@@ -27,4 +27,4 @@ scripts:
         pm.collectionVariables.set("refresh_token", json.refreshToken);
       });
     language: text/javascript
-order: 5000
+order: 3500

@@ -5,6 +5,8 @@ method: POST
 headers:
   - key: Content-Type
     value: application/json
+  - key: Authorization
+    value: "Bearer {{access_token}}"
 body:
   type: json
   content: |-
@@ -18,4 +20,4 @@ scripts:
         pm.expect(pm.response.code).to.be.oneOf([200, 204]);
       });
     language: text/javascript
-order: 6000
+order: 4000

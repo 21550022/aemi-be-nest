@@ -14,17 +14,25 @@ body:
 scripts:
   - type: afterResponse
     code: |-
-      pm.test("Status code is 200", function () {
-        pm.response.to.have.status(200);
-      });
-      pm.test("Response contains accessToken and refreshToken", function () {
-        const json = pm.response.json();
-        pm.expect(json).to.have.property("accessToken").that.is.a("string").and.is.not.empty;
-        pm.expect(json).to.have.property("refreshToken").that.is.a("string").and.is.not.empty;
-        pm.environment.set("access_token", json.accessToken);
-        pm.environment.set("refresh_token", json.refreshToken);
-        pm.collectionVariables.set("access_token", json.accessToken);
-        pm.collectionVariables.set("refresh_token", json.refreshToken);
-      });
+      const token = pm.variables.get("google_id_token");
+      const hasRealToken = Boolean(token && token !== "{{google_id_token}}");
+      if (hasRealToken) {
+        pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+        });
+        pm.test("Response contains accessToken and refreshToken", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("accessToken").that.is.a("string").and.is.not.empty;
+          pm.expect(json).to.have.property("refreshToken").that.is.a("string").and.is.not.empty;
+          pm.environment.set("access_token", json.accessToken);
+          pm.environment.set("refresh_token", json.refreshToken);
+          pm.collectionVariables.set("access_token", json.accessToken);
+          pm.collectionVariables.set("refresh_token", json.refreshToken);
+        });
+      } else {
+        pm.test("Placeholder Google ID token is rejected with 401", function () {
+          pm.response.to.have.status(401);
+        });
+      }
     language: text/javascript
-order: 2000
+order: 6000
