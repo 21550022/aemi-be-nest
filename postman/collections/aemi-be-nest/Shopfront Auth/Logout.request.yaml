@@ -1,0 +1,21 @@
+$kind: http-request
+description: Đăng xuất và thu hồi refresh token hiện tại.
+url: "{{base_url}}/api/v1/shopfront/auth/logout"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "{{refresh_token}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200 or 204", function () {
+        pm.expect(pm.response.code).to.be.oneOf([200, 204]);
+      });
+    language: text/javascript
+order: 6000
