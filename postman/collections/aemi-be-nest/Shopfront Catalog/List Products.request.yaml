@@ -1,0 +1,26 @@
+$kind: http-request
+description: Lấy danh sách sản phẩm ACTIVE có phân trang và lọc theo danh mục cha-con, thương hiệu, từ khóa.
+url: "{{base_url}}/api/v1/shopfront/products?categorySlug=cham-soc-da&page=1&limit=20"
+method: GET
+queryParams:
+  - key: categorySlug
+    value: cham-soc-da
+  - key: page
+    value: "1"
+  - key: limit
+    value: "20"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Returns paginated products with meta", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("items").that.is.an("array");
+        pm.expect(json).to.have.property("meta");
+        pm.expect(json.meta).to.have.property("page", 1);
+        pm.expect(json.meta).to.have.property("limit", 20);
+      });
+    language: text/javascript
+order: 3000

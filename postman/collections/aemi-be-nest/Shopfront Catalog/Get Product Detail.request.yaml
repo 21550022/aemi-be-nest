@@ -1,0 +1,18 @@
+$kind: http-request
+description: Lấy chi tiết sản phẩm ACTIVE theo slug kèm danh sách SKU active.
+url: "{{base_url}}/api/v1/shopfront/products/serum-hyalu-b5"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Product detail contains active SKUs with numeric VND price", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("slug", "serum-hyalu-b5");
+        pm.expect(json).to.have.property("skus").that.is.an("array").and.not.be.empty;
+        pm.expect(json.skus[0].price).to.be.a("number");
+      });
+    language: text/javascript
+order: 4000

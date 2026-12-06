@@ -3,9 +3,13 @@ import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import AppDataSource from '../data-source.js';
 import { AuthDemoUserSeeder } from './auth-demo-user.seeder.js';
+import { CatalogDemoSeeder } from './catalog-demo.seeder.js';
 import type { Seeder } from './seed.interface.js';
 
-export const REGISTERED_SEEDERS: readonly Seeder[] = [new AuthDemoUserSeeder()];
+export const REGISTERED_SEEDERS: readonly Seeder[] = [
+  new AuthDemoUserSeeder(),
+  new CatalogDemoSeeder(),
+];
 
 export async function runSeeds(dataSource: DataSource, seeders: readonly Seeder[]): Promise<void> {
   const logger = new Logger('SeedRunner');
