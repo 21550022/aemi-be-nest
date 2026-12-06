@@ -20,7 +20,7 @@ description: >-
    └──> 2. Sync Linear (1 nguồn SDD duy nhất: Linear Doc + Parent/Layered Sub-Issues)
           └──> 3. Paced Execute (Steps 7-8 theo Slice: Test Lock [it.each RED] -> Implement [GREEN + Mutation + Digest])
                  └──> 4. Postman Nghiệm thu (task có HTTP API)
-                        └──> 5. Step 9 Converge (So Code vs Linear Spec) -> Verify -> Tự Commit & Cập nhật Linear
+                        └──> 5. Step 9 Converge (So Code vs Linear Spec) -> Verify -> Cập nhật Linear -> Chờ Review & Gợi ý Commit
 ```
 
 ---
@@ -57,8 +57,8 @@ Thực hiện từng Sub-Issue theo đúng Pha 2 của `sequential-sdd-ddd-tdd`:
 2. **Bước 8 — `Implement` + Mutation Check + Co-Learning Digest:**
    - Viết code tối giản cho riêng Slice hiện tại đến khi test `GREEN` + `REFACTOR` (**cấm tự sửa assertion đã khóa**).
    - Thực hiện **Mutation Check** trên điều kiện biên mới viết; chạy `pnpm run lint` & test cục bộ.
-   - Với Slice nghiệp vụ lõi: xuất **Co-Learning Digest (8–10 dòng)** và **dừng chờ người dùng xác nhận** trước khi nối sang Slice hạ tầng/HTTP tiếp theo.
-   - Với Slice Plumbing cuối: chạy đầy đủ `pnpm run format && pnpm run verify` (và `pnpm run test:e2e` nếu DB local sẵn sàng; đồng bộ `.env.example`/`.env` nếu đổi `src/config/*.config.ts`).
+   - **Bắt buộc dừng sau MỌI Slice** (Slice 1 Domain, Slice 2 Application, Slice 3 Plumbing/HTTP): xuất **Co-Learning Digest (8–10 dòng)**, danh sách file thay đổi, hướng dẫn human tự test/verify và **gợi ý commit message**, rồi **dừng chờ người dùng xác nhận (`ok`)** trước khi nối sang Slice kế tiếp hoặc sang Giai đoạn 4/5 *(trừ khi người dùng chủ động gõ `"fast-track"`)*.
+   - Ở Slice Plumbing cuối: chạy đầy đủ `pnpm run format && pnpm run verify` (và `pnpm run test:e2e` nếu DB local sẵn sàng; đồng bộ `.env.example`/`.env` nếu đổi `src/config/*.config.ts`).
 
 ---
 
@@ -73,8 +73,8 @@ Thực hiện từng Sub-Issue theo đúng Pha 2 của `sequential-sdd-ddd-tdd`:
 
 ---
 
-## Giai đoạn 5: Bước 9 `Converge` → Tự động Commit & Cập nhật Linear
+## Giai đoạn 5: Bước 9 `Converge` → Cập nhật Linear & Chờ Review Trước Khi Commit
 
 1. **Bước 9 — `Converge` (Tự vòng lặp hội tụ):** Đối chiếu từng `BR-*`, `AC-*`, cột ER/Snapshot và `QA Spec Checklist` trên Linear Document với code, DTO response và Postman thực tế. Nếu thiếu hoặc lệch → **tự quay lại Giai đoạn 3 (`Implement`)** bổ sung và chạy lại `pnpm run verify` + `postman workspace lint` đến khi pass 100%.
 2. Cập nhật đồng bộ **Linear Document**, trạng thái **Linear Issues** (`In Review` khi xong code/verify chờ người dùng kiểm tra, `In Progress` nếu còn chặn môi trường, `Done` khi đủ bằng chứng runtime + nghiệm thu), `aemi-be-nest/README.md` (nếu đổi lệnh/endpoint) và `<scope>_walkthrough.md`.
-3. **Tự động `git commit`:** Tạo commit sạch chuẩn Conventional Commits (không tự `git push` trừ khi được yêu cầu) và báo cáo ngắn gọn để người dùng kiểm tra lại.
+3. **Chờ Review & Gợi ý Commit:** **Cấm tự `git commit`** khi chưa có xác nhận review của người dùng; chỉ xuất danh sách file + commit message gợi ý chuẩn Conventional Commits để người dùng tự commit hoặc xác nhận cho agent commit hộ (không tự `git push` trừ khi được yêu cầu).
