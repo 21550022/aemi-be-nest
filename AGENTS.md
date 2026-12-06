@@ -1,6 +1,7 @@
 # Repository Guidelines (`aemi-be-nest`) 
 
 - lab/dev/local project ưu tiên happy/best cases|MVP. vài cases còn lại cho vai trò TDD,SDD
+- Legacy [backend](../backend/) (Go) chỉ dùng tham khảo nghiệp vụ, luồng dữ liệu và tích hợp đã được xác minh; code mới thuộc `aemi-be-nest`, không port nguyên kiến trúc hoặc code legacy.
 - có thể sử dụng [aemi](/Volumes/data/workspaces/aemi), [database-aemi](postgresql://postgres:postgres@pg18.orb.local:5432/aemi) làm nguồn tham khảo, nhưng không copy nguyên codebase/database aemi(cũ), chỉ tham khảo ý tưởng/thiết kế.
 - **Ưu tiên hệ sinh thái NestJS khi lên Plan:** Trước khi tự viết lại hoặc chọn thư viện ngoài, luôn ưu tiên các gói chính chủ `@nestjs/*` (`@nestjs/config`, `@nestjs/typeorm`, `@nestjs/swagger`, `@nestjs/event-emitter`, `@nestjs/schedule`, `@nestjs/throttler`, `@nestjs/cache-manager`, `@nestjs/bullmq`, `@nestjs/passport`, `@nestjs/terminus`...) cho các tầng `presentation/`, `application/`, `infrastructure/`, `core/` (giữ `domain/` thuần TS).
 - **Tra cứu tài liệu chính thức:** Khi lên Plan có dùng tính năng/thư viện NestJS mới, ưu tiên dùng MCP `context7` (hoặc `docs.nestjs.com`) để kiểm chứng API tương thích NestJS 12 trước khi chốt thiết kế.
