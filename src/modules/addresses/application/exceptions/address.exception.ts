@@ -11,3 +11,12 @@ export class AddressLimitExceededException extends Error {
     this.name = 'AddressLimitExceededException';
   }
 }
+
+export class CannotUnsetDefaultAddressException extends Error {
+  constructor() {
+    super(
+      'Cannot unset default flag directly on the current default address; set another address as default instead',
+    );
+    this.name = 'CannotUnsetDefaultAddressException';
+  }
+}

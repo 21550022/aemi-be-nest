@@ -141,7 +141,14 @@ describe('Shopfront Addresses (e2e)', () => {
     const addr2 = create2.body as AddressResponseBody;
     expect(addr2.isDefault).toBe(true);
 
-    // 3. Cross-user isolation: user2 cannot PATCH user1's address
+    // 3. Cannot directly unset default flag on the current default address (AC-8)
+    await request(app.getHttpServer())
+      .patch(`/api/v1/shopfront/addresses/${addr2.id}`)
+      .set('Authorization', `Bearer ${tokenUser1}`)
+      .send({ isDefault: false })
+      .expect(400);
+
+    // 4. Cross-user isolation: user2 cannot PATCH user1's address
     await request(app.getHttpServer())
       .patch(`/api/v1/shopfront/addresses/${addr1.id}`)
       .set('Authorization', `Bearer ${tokenUser2}`)

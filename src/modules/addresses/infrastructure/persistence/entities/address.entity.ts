@@ -3,6 +3,10 @@ import { BaseEntity } from '../../../../../common/entities/base.entity.js';
 
 @Entity({ name: 'addresses' })
 @Index('IDX_addresses_user_id_is_default', ['userId', 'isDefault'])
+@Index('UQ_addresses_user_default', ['userId'], {
+  unique: true,
+  where: '"is_default" = true AND "deleted_at" IS NULL',
+})
 export class AddressEntity extends BaseEntity {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;

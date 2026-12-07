@@ -1,0 +1,23 @@
+$kind: http-request
+description: Kiểm tra AC-8 — không cho tắt trực tiếp isDefault=false trên địa chỉ đang mặc định (trả 400 Bad Request).
+url: "{{base_url}}/api/v1/shopfront/addresses/{{address_id}}"
+method: PATCH
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "isDefault": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 400 when unsetting default directly", function () {
+        pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 3500

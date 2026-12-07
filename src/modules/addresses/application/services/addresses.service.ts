@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   AddressLimitExceededException,
   AddressNotFoundException,
+  CannotUnsetDefaultAddressException,
 } from '../exceptions/address.exception.js';
 import {
   ADDRESSES_REPOSITORY,
@@ -68,6 +69,16 @@ export class AddressesService {
     userId: string,
     input: UpdateAddressInput,
   ): Promise<AddressRecord> {
+    if (input.isDefault === false) {
+      const existing = await this.addressesRepository.findByIdAndUserId(id, userId);
+      if (!existing) {
+        throw new AddressNotFoundException(id);
+      }
+      if (existing.isDefault) {
+        throw new CannotUnsetDefaultAddressException();
+      }
+    }
+
     const data: UpdateAddressData = {
       recipientName: input.recipientName?.trim(),
       phone: input.phone?.trim(),

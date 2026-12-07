@@ -28,6 +28,7 @@ import {
 import {
   AddressLimitExceededException,
   AddressNotFoundException,
+  CannotUnsetDefaultAddressException,
 } from '../../../application/exceptions/address.exception.js';
 import { AddressesService } from '../../../application/services/addresses.service.js';
 import { AddressResponseDto } from './dto/address-response.dto.js';
@@ -82,6 +83,9 @@ export class AddressesController {
       if (error instanceof AddressNotFoundException) {
         throw new NotFoundException(error.message);
       }
+      if (error instanceof CannotUnsetDefaultAddressException) {
+        throw new BadRequestException(error.message);
+      }
       throw error;
     }
   }
@@ -100,6 +104,9 @@ export class AddressesController {
     } catch (error) {
       if (error instanceof AddressNotFoundException) {
         throw new NotFoundException(error.message);
+      }
+      if (error instanceof CannotUnsetDefaultAddressException) {
+        throw new BadRequestException(error.message);
       }
       throw error;
     }

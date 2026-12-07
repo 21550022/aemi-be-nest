@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AddressLimitExceededException,
   AddressNotFoundException,
+  CannotUnsetDefaultAddressException,
 } from '../exceptions/address.exception.js';
 import type {
   AddressRecord,
@@ -189,5 +190,31 @@ describe('AddressesService', () => {
     expect(remaining).toHaveLength(1);
     expect(remaining[0]?.id).toBe(second.id);
     expect(remaining[0]?.isDefault).toBe(true);
+  });
+
+  it('AC-8: không cho tắt trực tiếp isDefault=false trên địa chỉ đang mặc định; địa chỉ không mặc định vẫn PATCH isDefault=false được', async () => {
+    const service = new AddressesService(new InMemoryAddressesRepository());
+    const first = await service.createAddress('u-1', {
+      recipientName: 'Địa chỉ mặc định',
+      phone: '0901111111',
+      fullAddress: 'Số 1',
+    });
+    const second = await service.createAddress('u-1', {
+      recipientName: 'Địa chỉ phụ',
+      phone: '0902222222',
+      fullAddress: 'Số 2',
+      isDefault: false,
+    });
+
+    await expect(service.updateAddress(first.id, 'u-1', { isDefault: false })).rejects.toThrow(
+      CannotUnsetDefaultAddressException,
+    );
+
+    const updatedSecond = await service.updateAddress(second.id, 'u-1', {
+      recipientName: 'Địa chỉ phụ mới',
+      isDefault: false,
+    });
+    expect(updatedSecond.recipientName).toBe('Địa chỉ phụ mới');
+    expect(updatedSecond.isDefault).toBe(false);
   });
 });
