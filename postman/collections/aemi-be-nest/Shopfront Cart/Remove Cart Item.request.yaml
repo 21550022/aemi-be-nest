@@ -1,0 +1,15 @@
+$kind: http-request
+description: Xóa 1 SKU khỏi giỏ hàng.
+url: "{{base_url}}/api/v1/shopfront/cart/items/{{sku_id}}"
+method: DELETE
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 4000

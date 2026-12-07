@@ -1,0 +1,20 @@
+$kind: http-request
+description: Lấy giỏ hàng hiện tại kèm trạng thái từng SKU và subtotalAmount.
+url: "{{base_url}}/api/v1/shopfront/cart"
+method: GET
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Cart response has items and subtotalAmount", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("items").that.is.an("array");
+        pm.expect(json).to.have.property("subtotalAmount").that.is.a("number");
+      });
+    language: text/javascript
+order: 1000
