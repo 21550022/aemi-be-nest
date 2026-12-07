@@ -1,0 +1,5 @@
+export enum CartItemUnavailableReason {
+  INACTIVE = 'INACTIVE',
+  OUT_OF_STOCK = 'OUT_OF_STOCK',
+  INSUFFICIENT_STOCK = 'INSUFFICIENT_STOCK',
+}
