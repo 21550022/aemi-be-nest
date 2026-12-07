@@ -1,0 +1,32 @@
+$kind: http-request
+description: Tạo địa chỉ giao hàng mới cho user hiện tại.
+url: "{{base_url}}/api/v1/shopfront/addresses"
+method: POST
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "recipientName": "Chị Lan (Spa Aemi)",
+      "phone": "0901234567",
+      "fullAddress": "123 Nguyễn Huệ, Q1, TP.HCM",
+      "isDefault": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test("Created address has id and isDefault", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("id");
+        pm.expect(json).to.have.property("isDefault", true);
+        pm.collectionVariables.set("address_id", json.id);
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,24 @@
+$kind: http-request
+description: Cập nhật thông tin địa chỉ hoặc đặt làm địa chỉ mặc định.
+url: "{{base_url}}/api/v1/shopfront/addresses/{{address_id}}"
+method: PATCH
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "recipientName": "Chị Lan (Spa Aemi - Chi nhánh 2)",
+      "isDefault": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 3000
