@@ -1,0 +1,19 @@
+$kind: http-request
+description: Hủy đơn hàng đang ở trạng thái PENDING và hoàn trả tồn kho.
+url: "{{base_url}}/api/v1/shopfront/orders/{{order_id}}/cancel"
+method: POST
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+      pm.test("Order status becomes CANCELLED", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("status", "CANCELLED");
+      });
+    language: text/javascript
+order: 4000

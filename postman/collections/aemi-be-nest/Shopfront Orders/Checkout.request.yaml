@@ -1,0 +1,30 @@
+$kind: http-request
+description: Checkout toàn bộ giỏ hàng hiện tại thành đơn hàng mới trong 1 DB transaction.
+url: "{{base_url}}/api/v1/shopfront/orders/checkout"
+method: POST
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "paymentMethod": "BANK_TRANSFER",
+      "note": "Giao giờ hành chính"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test("Order created in PENDING status", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("id");
+        pm.expect(json).to.have.property("status", "PENDING");
+        pm.collectionVariables.set("order_id", json.id);
+      });
+    language: text/javascript
+order: 1000

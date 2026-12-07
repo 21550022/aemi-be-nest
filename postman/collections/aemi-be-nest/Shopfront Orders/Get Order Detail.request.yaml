@@ -1,0 +1,15 @@
+$kind: http-request
+description: Lấy chi tiết đơn hàng của user hiện tại.
+url: "{{base_url}}/api/v1/shopfront/orders/{{order_id}}"
+method: GET
+headers:
+  - key: Authorization
+    value: "Bearer {{access_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 3000
