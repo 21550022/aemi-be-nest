@@ -50,6 +50,8 @@ Sau khi người dùng duyệt Plan, đồng bộ toàn bộ lên **Linear (`Pro
 
 ## Giai đoạn 3: Paced Execute theo Slice (SDD Steps 7–8)
 
+**Chuẩn bị nhánh Git (Local & Remote Agents):** Trước khi tạo file code/test đầu tiên, luôn checkout từ **`dev`** và tạo nhánh mới theo chuẩn `<type>/be-<issue-id>-<short-slug>` (VD: `feat/be-qua-31-shopfront-auth`, `fix/be-qua-58-refresh-token`).
+
 Thực hiện từng Sub-Issue theo đúng Pha 2 của `sequential-sdd-ddd-tdd`:
 1. **Bước 7 — `Test Lock` *(Bắt buộc dừng với Sub-Issue nghiệp vụ lõi Tier 1)*:**
    - Viết `*.spec.ts` đặt cạnh file nguồn bằng bảng **Tests-as-Data (`it.each`)** phủ happy path, biên và lỗi từ `AC-*` & `Checklist`. Chạy `pnpm run test <path>` xác nhận `RED`.
@@ -77,4 +79,4 @@ Thực hiện từng Sub-Issue theo đúng Pha 2 của `sequential-sdd-ddd-tdd`:
 
 1. **Bước 9 — `Converge` (Tự vòng lặp hội tụ):** Đối chiếu từng `BR-*`, `AC-*`, cột ER/Snapshot và `QA Spec Checklist` trên Linear Document với code, DTO response và Postman thực tế. Nếu thiếu hoặc lệch → **tự quay lại Giai đoạn 3 (`Implement`)** bổ sung và chạy lại `pnpm run verify` + `postman workspace lint` đến khi pass 100%.
 2. Cập nhật đồng bộ **Linear Document**, trạng thái **Linear Issues** (`In Review` khi xong code/verify chờ người dùng kiểm tra, `In Progress` nếu còn chặn môi trường, `Done` khi đủ bằng chứng runtime + nghiệm thu), `aemi-be-nest/README.md` (nếu đổi lệnh/endpoint) và `<scope>_walkthrough.md`.
-3. **Chờ Review & Gợi ý Commit:** **Cấm tự `git commit`** khi chưa có xác nhận review của người dùng; chỉ xuất danh sách file + commit message gợi ý chuẩn Conventional Commits để người dùng tự commit hoặc xác nhận cho agent commit hộ (không tự `git push` trừ khi được yêu cầu).
+3. **Quy tắc Commit (Local vs Remote Agents):** Ở **Local Agent**, **cấm tự `git commit`** khi chưa có xác nhận review (chỉ xuất danh sách file + commit message gợi ý chuẩn Conventional Commits). Ở chế độ **Remote Agents**, sau khi `pnpm run format && pnpm run verify` (và `postman workspace lint`) pass 100% trên nhánh `<type>/be-<issue-id>-<short-slug>`, **tự động `git commit`** (không tự `git push` trừ khi được yêu cầu).

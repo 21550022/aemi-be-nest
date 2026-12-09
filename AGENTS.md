@@ -29,7 +29,7 @@
 ## Rules, Skills & Related Docs
 
 - **Rules chi tiết (`always_on`):** [.agents/rules/nestjs-conventions.md](.agents/rules/nestjs-conventions.md) — quy ước gốc `src/{config,core,common,database,modules}/`, cấu trúc 4 tầng Multi-Realm, Tier 1/Tier 2, chiều import một chiều, đặt tên file/symbol chuẩn Nest Pattern, đồng bộ DTO FE-BE và cổng kiểm tra Plan/Execute.
-- **Workflow Gates (`always_on`):** [.agents/rules/sdd-tdd-workflow.md](.agents/rules/sdd-tdd-workflow.md) — 5 cổng chặn bắt buộc lấy **Linear** làm 1 nguồn SDD duy nhất (Plan → Review → Linear → TDD → Postman → Auto-Commit & Sync để review lại).
+- **Workflow Gates (`always_on`):** [.agents/rules/sdd-tdd-workflow.md](.agents/rules/sdd-tdd-workflow.md) — 5 cổng chặn bắt buộc lấy **Linear** làm 1 nguồn SDD duy nhất (Plan → Review → Linear → Nhánh từ `dev` `<type>/be-<issue-id>-<short-slug>` → TDD → Postman → Sync Linear; Local gợi ý commit / Remote Agents auto-commit).
 - **Workspace Skill:** `nestjs-conventions` ([.agents/skills/nestjs-conventions/SKILL.md](.agents/skills/nestjs-conventions/SKILL.md) & [symbol-and-file-matrix.md](.agents/skills/nestjs-conventions/references/symbol-and-file-matrix.md)) — bảng đối chiếu symbol, mẫu code 4 tầng chuẩn và checklist 7 câu hỏi kiến trúc.
 - **Workflow Skill:** `sdd-tdd-workflow` ([.agents/skills/sdd-tdd-workflow/SKILL.md](.agents/skills/sdd-tdd-workflow/SKILL.md)) — runbook 5 giai đoạn lấy Linear (`Project: aemi / Team: QUA`) làm nguồn SDD duy nhất.
 - **Workspace Architecture Docs:** [ADR-0001](../docs/adr/0001-backend-architecture.md) và [BE Conventions](../docs/conventions/be/README.md).
